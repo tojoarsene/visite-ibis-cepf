@@ -208,7 +208,7 @@ w_jaca:"1er étage, sous Ylang-Ylang. On entre par le bout de l'allée : le coul
 w_orch:"Dans un autre bâtiment de l'hôtel selon ton plan (les fiches publiques ne parlent que d'un bâtiment : à confirmer). Prévoir la signalétique et le temps de trajet.",
 i_back:"Deux cabines au fond de la salle, face à l'écran.",
 i_out:"Cabines dans une pièce ou un couloir voisin avec retour vidéo, ou interprétation portative sans cabine.",
-i_corner:"Deux cabines regroupées dans un coin du fond.",
+i_corner:"Deux cabines regroupées dans un coin du fond.",i_none:"Pas de cabine d'interprétation dans cette salle.",
 mv:(a,b,m,ad,rm,ca,cr)=>`${a} → ${b} : ${m} tables déplacées, ${ad} ajoutées, ${rm} retirées. Chaises : +${ca} / −${cr}.`,
 stockTxt:"Tables rondes : 15 de Ø1,80 pour l'atelier à 150 dans Ylang-Ylang, plus 6 si Jacaranda est aussi en tables rondes (21 au total). Version confort : 2 de Ø1,80 et 17 de Ø1,20. Tables rectangulaires de 1,2 × 0,6 m, à confirmer : seulement pour les versions banc d'école (82 à Ylang-Ylang, 32 à Jacaranda, 24 à Orchidée).",
 conf:["Places par table de 1,80 m : 10 comme prévu, ou 12 (courant pour ce diamètre). À 12, 13 tables suffisent pour 150.","Stock réel : au moins 15 tables de Ø1,80 (21 si Jacaranda est en tables rondes en même temps), et où les ranger pendant la plénière.","Tables rectangulaires de 1,2 × 0,6 m : il n'en faut que pour les versions banc d'école.","Côté de l'écran dans Jacaranda et Orchidée : la maquette le met sur le petit côté.","Allée d'entrée de Jacaranda : si 2,84 m est la largeur du couloir, la largeur réelle au mur de la porte, et où sont l'escalier et l'ascenseur.","Longueurs : Jacaranda (14,38 m) plus l'allée (13,40 m) font 27,78 m, soit 2 m de plus que Ylang-Ylang (25,73 m). Une cote est à revérifier, ou l'allée dépasse sous le bâtiment.","Dimensions réelles des cabines : beaucoup de modèles mobiles font 1,6 × 1,6 m, pas 1,5 m.","Portes, piliers et sorties de secours dans chaque salle.","Bâtiment d'Orchidée : les fiches publiques ne citent qu'un bâtiment."],
@@ -250,7 +250,7 @@ w_jaca:'1st floor, under Ylang-Ylang. You come in at the end of the hall: the co
 w_orch:'In another building of the hotel according to your plan (public sheets mention a single building: to confirm). Plan signage and walking time.',
 i_back:'Two booths at the back of the room, facing the screen.',
 i_out:'Booths in a nearby room or corridor with a video feed, or portable interpretation without booths.',
-i_corner:'Two booths grouped in one back corner.',
+i_corner:'Two booths grouped in one back corner.',i_none:'No interpretation booth in this room.',
 mv:(a,b,m,ad,rm,ca,cr)=>`${a} → ${b}: ${m} tables moved, ${ad} added, ${rm} removed. Chairs: +${ca} / −${cr}.`,
 stockTxt:'Round tables: 15 of Ø1.80 for the 150 workshop in Ylang-Ylang, plus 6 if Jacaranda also runs round tables (21 in all). Roomy version: 2 of Ø1.80 and 17 of Ø1.20. 1.2 × 0.6 m rectangular tables, to confirm: only for the classroom versions (82 in Ylang-Ylang, 32 in Jacaranda, 24 in Orchidée).',
 conf:['Seats per 1.80 m table: 10 as planned, or 12 (usual for this size). At 12, 13 tables are enough for 150.','Actual stock: at least 15 Ø1.80 tables (21 if Jacaranda runs round tables at the same time), and where to store them during the plenary.','1.2 × 0.6 m rectangular tables: only needed for the classroom versions.','Screen side in Jacaranda and Orchidée: the model puts it on the short wall.','Jacaranda’s entrance hall: whether 2.84 m is the corridor width, the real width at the door wall, and where the stairs and lift are.','Lengths: Jacaranda (14.38 m) plus the hall (13.40 m) make 27.78 m, 2 m more than Ylang-Ylang (25.73 m). One measurement needs checking, or the hall extends further.','Real booth size: many mobile models are 1.6 × 1.6 m, not 1.5 m.','Doors, pillars and emergency exits in each room.','Orchidée’s building: public sheets mention only one building.'],
@@ -278,7 +278,7 @@ const cabBack=R=>[{x:-0.8,z:R.L-0.8,r:PI},{x:0.8,z:R.L-0.8,r:PI}];
 function trim(rows,target,key){let tot=rows.reduce((s,r)=>s+r.n,0);while(tot>target){let k=0;rows.forEach((r,i)=>{if(r.n>rows[k].n)k=i});rows[k].n--;tot--;}}
 
 /* round tables: Ø1,8 m = 10 places, Ø1,2 m = 8 places (layouts computed from the real dimensions) */
-const RT={"yl150":[[-1.675,4.45,1.8],[1.675,4.45,1.8],[-1.675,7.85,1.8],[1.675,7.85,1.8],[-1.675,11.25,1.8],[1.675,11.25,1.8],[-3.35,14.65,1.8],[0.0,14.65,1.8],[3.35,14.65,1.8],[-3.35,18.05,1.8],[0.0,18.05,1.8],[3.35,18.05,1.8],[-3.35,21.45,1.8],[0.0,21.45,1.8],[3.35,21.45,1.8]],"ylconf":[[-1.6,4.15,1.2],[1.6,4.15,1.2],[-3.2,6.95,1.2],[0.0,6.95,1.2],[3.2,6.95,1.2],[-1.6,9.75,1.2],[1.6,9.75,1.2],[-3.2,12.55,1.2],[0.0,12.55,1.2],[3.2,12.55,1.2],[-1.6,15.35,1.2],[1.6,15.35,1.2],[-3.2,18.15,1.2],[0.0,18.15,1.2],[3.2,18.15,1.2],[-1.6,20.95,1.2],[1.6,20.95,1.2],[-3.8,23.75,1.8],[3.8,23.75,1.8]],"ja60":[[-1.9,2.65,1.8],[1.9,2.65,1.8],[-1.9,6.5,1.8],[1.9,6.5,1.8],[-1.9,10.35,1.8],[1.9,10.35,1.8]],"ja96":[[-2.75,2.5,1.2],[0.0,2.5,1.2],[2.75,2.5,1.2],[-2.75,5.25,1.2],[0.0,5.25,1.2],[2.75,5.25,1.2],[-2.75,8.0,1.2],[0.0,8.0,1.2],[2.75,8.0,1.2],[-2.75,10.75,1.2],[0.0,10.75,1.2],[2.75,10.75,1.2]],"or72":[[-2.75,2.5,1.2],[0.0,2.5,1.2],[2.75,2.5,1.2],[-2.75,5.25,1.2],[0.0,5.25,1.2],[2.75,5.25,1.2],[-2.75,8.0,1.2],[0.0,8.0,1.2],[2.75,8.0,1.2]]};
+const RT={"yl150":[[-1.675,4.45,1.8],[1.675,4.45,1.8],[-1.675,7.85,1.8],[1.675,7.85,1.8],[-1.675,11.25,1.8],[1.675,11.25,1.8],[-3.35,14.65,1.8],[0.0,14.65,1.8],[3.35,14.65,1.8],[-3.35,18.05,1.8],[0.0,18.05,1.8],[3.35,18.05,1.8],[-3.35,21.45,1.8],[0.0,21.45,1.8],[3.35,21.45,1.8]],"ylconf":[[-1.6,4.15,1.2],[1.6,4.15,1.2],[-3.2,6.95,1.2],[0.0,6.95,1.2],[3.2,6.95,1.2],[-1.6,9.75,1.2],[1.6,9.75,1.2],[-3.2,12.55,1.2],[0.0,12.55,1.2],[3.2,12.55,1.2],[-1.6,15.35,1.2],[1.6,15.35,1.2],[-3.2,18.15,1.2],[0.0,18.15,1.2],[3.2,18.15,1.2],[-1.6,20.95,1.2],[1.6,20.95,1.2],[-3.8,23.75,1.8],[3.8,23.75,1.8]],"ja60":[[-1.9,2.65,1.8],[1.9,2.65,1.8],[-1.9,6.5,1.8],[1.9,6.5,1.8],[-1.9,10.35,1.8],[1.9,10.35,1.8]],"ja96":[[-2.75,2.5,1.2],[0.0,2.5,1.2],[2.75,2.5,1.2],[-2.75,5.25,1.2],[0.0,5.25,1.2],[2.75,5.25,1.2],[-2.75,8.0,1.2],[0.0,8.0,1.2],[2.75,8.0,1.2],[-2.75,10.75,1.2],[0.0,10.75,1.2],[2.75,10.75,1.2]],"or72":[[-2.75,2.5,1.2],[0.0,2.5,1.2],[2.75,2.5,1.2],[-1.375,4.9,1.2],[1.375,4.9,1.2],[-2.75,7.3,1.2],[0.0,7.3,1.2],[2.75,7.3,1.2],[-1.375,9.7,1.2],[1.375,9.7,1.2]]};
 function rounds(list,extra){const o=Object.assign({r18:[],r12:[],chair:[]},extra);
  for(const[x,z,d]of list){const big=d===1.8,n=big?10:8,rad=big?1.2:0.9;(big?o.r18:o.r12).push({x,z,r:0});
   for(let k=0;k<n;k++){const a=2*PI*k/n+PI/n;o.chair.push({x:x+rad*Math.sin(a),z:z+rad*Math.cos(a),r:face(-Math.sin(a),-Math.cos(a))})}}
@@ -309,10 +309,9 @@ const CFG={
   {id:'ecole',n:D("Banc d'école",'Classroom'),p:0,tb:0,st:'alt',b:R=>ecole(R,2.0,R.L-1.8),d:D(`7 rangées de 4 à 6 tables autour d'une allée de 1,20 m, cabines au fond : 64 places.`,`7 rows of 4 to 6 tables around a 1.20 m aisle, booths at the back: 64 seats.`)},
  ],
  orch:[
-  {id:'in',n:D('Théâtre, cabines au fond','Theatre, booths at the back'),p:0,tb:0,st:'ret',b:R=>({chair:rowsT(R,1.6,R.L-1.8,1.0,0.9),cabin:cabBack(R)}),d:D(`108 chaises en 9 rangs, allée centrale de 1 m et allées latérales de 0,90 m, avec les deux cabines au fond. L'objectif de 70 est largement dépassé.`,`108 chairs in 9 rows, 1 m central aisle and 0.90 m side aisles, with the two booths at the back. Well above the 70-person target.`)},
-  {id:'out',n:D('Théâtre, cabines hors salle','Theatre, booths outside'),p:0,tb:0,st:'alt',cabOut:1,b:R=>({chair:rowsT(R,1.6,R.L-0.6,1.0,0.9),cabin:[]}),d:D(`Sans cabines dans la salle, on gagne une rangée : 120 places.`,`Without booths in the room, one more row: 120 seats.`)},
-  {id:'ronds',n:D('Tables rondes Ø1,2','Round tables Ø1.2'),p:72,tb:9,st:'alt',b:R=>rounds(RT.or72,{cabin:cabBack(R)}),d:D(`9 tables rondes de Ø1,20 à 8 places, cabines au fond, 1,55 m entre les bords de tables. Adapté aux side meetings.`,`9 round tables Ø1.20 of 8 seats, booths at the back, 1.55 m between table edges. Suits side meetings.`)},
-  {id:'ecole',n:D("Banc d'école",'Classroom'),p:0,tb:0,st:'alt',b:R=>ecole(R,1.6,R.L-1.8),d:D(`6 rangées de 4 tables autour d'une allée de 1,20 m, cabines comprises : 48 places.`,`6 rows of 4 tables around a 1.20 m aisle, booths included: 48 seats.`)},
+  {id:'theat',n:D('Théâtre','Theatre'),p:0,tb:0,st:'ret',noCab:1,b:R=>({chair:rowsT(R,1.6,R.L-0.6,1.0,0.9),cabin:[]}),d:D(`120 chaises en 10 rangs, allée centrale de 1 m et allées latérales de 0,90 m. Pas de cabine d'interprétation dans la salle.`,`120 chairs in 10 rows, 1 m central aisle and 0.90 m side aisles. No interpretation booth in the room.`)},
+  {id:'ronds',n:D('Tables rondes Ø1,2','Round tables Ø1.2'),p:80,tb:10,st:'alt',noCab:1,b:R=>rounds(RT.or72,{cabin:[]}),d:D(`10 tables rondes de Ø1,20 à 8 places, 1,55 m entre les bords de tables. Adapté aux side meetings.`,`10 round tables Ø1.20 of 8 seats, 1.55 m between table edges. Suits side meetings.`)},
+  {id:'ecole',n:D("Banc d'école",'Classroom'),p:0,tb:0,st:'alt',noCab:1,b:R=>ecole(R,1.6,R.L-0.6,false),d:D(`6 rangées de 4 tables autour d'une allée de 1,20 m : 48 places.`,`6 rows of 4 tables around a 1.20 m aisle: 48 seats.`)},
  ],
 };
 const TYPES=['table','r18','r12','chair','stage','cabin','stack','kak','stand'];
@@ -339,7 +338,7 @@ const PROG=[
 ];
 
 /* ---------- state ---------- */
-const S={room:'ilang',fmt:{ilang:'plen',jaca:'theat',orch:'in'},tab:'client',day:0,people:false,walls:true,view:'over',last:{},tour:-1};
+const S={room:'ilang',fmt:{ilang:'plen',jaca:'theat',orch:'theat'},tab:'client',day:0,people:false,walls:true,view:'over',last:{},tour:-1};
 const fmtOf=rid=>CFG[rid].find(f=>f.id===S.fmt[rid]);
 const $=id=>document.getElementById(id);
 const app=$('app');
@@ -369,7 +368,7 @@ function renderPanel(){
   <h2>${t('real_h')}</h2>${REAL[R.id].rows.map(([k,a,b])=>{const m=Math.max(a,b);return`<div class="cmp"><span>${t(k)}</span><div><i style="width:${a/m*100}%"></i><b>${a}</b><small>${t('lbl_plan')}</small></div><div class="h"><i style="width:${b/m*100}%"></i><b>${b}</b><small>${t('lbl_hotel')}</small></div></div>`}).join('')}
   <p>${t('real_'+R.id)}</p><p class="src" style="margin-top:4px">${t('real_src')}</p>`;
  }else if(S.tab==='part'){
-  const it=F.cabOut?'i_out':F.cabCorner?'i_corner':'i_back';
+  const it=F.noCab?'i_none':F.cabOut?'i_out':F.cabCorner?'i_corner':'i_back';
   h=`<h2>${t('where')}</h2><p>${t('w_'+R.id)}</p><h2>${t('interp')}</h2><p>${t(it)}</p><h2>${t('hotel_h')}</h2><p>${t('hotel_p')}</p>
   <h2>${t('prog')}</h2><div id="days">${t('days').map((d,i)=>`<button data-day="${i}" aria-pressed="${i===S.day}">${d}</button>`).join('')}</div>
   ${PROG[S.day].map(([tm,ti,rm])=>{
@@ -636,7 +635,7 @@ const TOUR=[
  {r:'jaca',f:'theat',v:'room',tx:{fr:"Un étage plus bas, sous Ylang-Ylang : Jacaranda (14,38 m de long, de 8,65 à environ 10,1 m de large), 146 places en théâtre pour les sessions parallèles…",en:'One floor down, under Ylang-Ylang: Jacaranda (14.38 m long, 8.65 to about 10.1 m wide), 146 theatre seats for the parallel sessions…'}},
  {r:'jaca',f:'ronds',v:'room',tx:{fr:"…ou 60 places sur 6 tables rondes de Ø1,80, avec de la place pour circuler.",en:'…or 60 seats on 6 round tables Ø1.80, with room to move.'}},
  {r:'jaca',f:'ronds',v:'walk',w:{x:3.5,z:27.3,yaw:0,pitch:-0.08},tx:{fr:"On entre par le bout de l'allée : le couloir mène tout droit à la porte de Jacaranda.",en:'You come in at the end of the hall: the corridor leads straight to Jacaranda’s door.'}},
- {r:'orch',f:'in',v:'room',tx:{fr:"Orchidée (11,40 × 9,20 m), dans l'autre bâtiment : 108 places en théâtre avec les cabines au fond. L'objectif de 70 est largement dépassé.",en:'Orchidée (11.40 × 9.20 m), in the other building: 108 theatre seats with the booths at the back. Well above the 70 target.'}},
+ {r:'orch',f:'theat',v:'room',tx:{fr:"Orchidée (11,40 × 9,20 m), dans l'autre bâtiment : 120 places en théâtre, sans cabine d'interprétation dans la salle.",en:'Orchidée (11.40 × 9.20 m), in the other building: 120 theatre seats, with no interpretation booth in the room.'}},
  {v:'over',tx:{fr:"À confirmer avec l'IBIS : 10 ou 12 places par table de 1,80 m, le stock de tables rondes et rectangulaires, le côté des écrans, la position des portes, de l'escalier et de l'ascenseur, et la fin des travaux.",en:'To confirm with IBIS: 10 or 12 seats per 1.80 m table, the stock of round and rectangular tables, screen sides, the position of doors, stairs and lift, and the end of the works.'}},
 ];
 function tourGo(i){
