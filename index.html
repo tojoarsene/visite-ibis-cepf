@@ -582,7 +582,7 @@ function updLabels(text){
 /* camera */
 const OVER0={p:[44,24,-20],t:[6,7,12]};
 const overCam=()=>{const n=camera&&camera.aspect<1.2,a=n?Math.min(1.6,1.15/camera.aspect):1,t=n?[6,9.5,12]:OVER0.t;return{p:OVER0.p.map((v,i)=>t[i]+(v-OVER0.t[i])*a),t}};
-function roomCam(rid){const R=ROOMS[rid],P=R.pos,L=R.Lv||R.L,cx=P[0]+(R.cx||0),a=camera.aspect<1?1.35:1;return{p:[cx+(L*0.5+5)*a,P[1]+(7+L*0.75)*a,P[2]+L+(6+L*0.35)*a],t:[cx,P[1],P[2]+L*0.5]}}
+function roomCam(rid){const R=ROOMS[rid],P=R.pos,L=R.L,cx=P[0]+(R.cx||0),a=camera.aspect<1?1.5:1,Lb=R.ante?R.ante.L-R.L:0;return{p:[cx+L*0.12*a,P[1]+(6+L*0.7)*a,P[2]+L+(5+L*0.45)*a+Lb*0.35],t:[cx,P[1],P[2]+L*0.45]}}
 function flyTo(v,dur=1.2){fly={p0:camera.position.clone(),t0:controls.target.clone(),p1:new TH.Vector3(...v.p),t1:new TH.Vector3(...v.t),k:0,dur}}
 function setView(v,opts={}){
  S.view=v;app.classList.toggle('walk',v==='walk');
@@ -618,28 +618,28 @@ function stepWalk(dt){
 
 /* tour */
 const TOUR=[
- {v:'over',tx:{fr:"ibis Antananarivo Ankorondrano, à tes mesures. Ylang-Ylang (2e étage) est au-dessus de Jacaranda et de son allée d'entrée, qui suit le mur des cabines (1er étage) : la vue les écarte pour montrer les deux niveaux. Orchidée est dans un autre bâtiment.",en:'ibis Antananarivo Ankorondrano, to your measurements. Ylang-Ylang (2nd floor) sits above Jacaranda and its entrance hall (1st floor): the view pulls them apart to show both levels. Orchidée is in another building.'}},
- {r:'ilang',f:'plen',v:'room',tx:{fr:"Ylang-Ylang fait 25,73 m de long et s'élargit de 8,58 à 11,45 m. En plénière, les 160 chaises tiennent en 14 rangs, avec une allée centrale ; il reste environ 8 m libres au fond.",en:'Ylang-Ylang is 25.73 m long and widens from 8.58 to 11.45 m. As a plenary, the 160 chairs fit in 14 rows with a central aisle; about 8 m stay free at the back.'}},
- {r:'ilang',f:'plen',v:'walk',w:{x:0,z:16.1,yaw:0,pitch:-0.05},tx:{fr:"Vue depuis le dernier des 14 rangs, à environ 15 m de l'écran.",en:'The view from the last of the 14 rows, about 15 m from the screen.'}},
- {r:'ilang',f:'plen',v:'walk',w:{x:-3.5,z:19.0,yaw:-PI*0.86,pitch:-0.08},tx:{fr:"Au fond, deux cabines d'interprétation face à la scène. À vérifier : beaucoup de cabines mobiles font 1,6 × 1,6 m.",en:'At the back, two interpretation booths face the stage. To check: many mobile booths are 1.6 × 1.6 m.'}},
- {r:'ilang',f:'r150',v:'room',tx:{fr:"L'atelier à 150 tient avec 15 tables rondes de Ø1,80 (10 places chacune), en gardant la scène et les cabines.",en:'The 150 workshop fits on 15 round tables Ø1.80 (10 seats each), keeping the stage and the booths.'}},
- {r:'ilang',f:'r150',v:'walk',w:{x:0,z:12.9,yaw:0,pitch:-0.12},tx:{fr:"À hauteur d'yeux, au milieu de la salle : 1,55 m entre les bords de tables, soit environ 45 cm entre deux dossiers.",en:'At eye level in the middle of the room: 1.55 m between table edges, about 45 cm between chair backs.'}},
+ {v:'over',tx:{fr:"ibis Antananarivo Ankorondrano, à tes mesures. Ylang-Ylang (2e étage) est au-dessus de Jacaranda et de son allée d'entrée (1er étage) : la vue écarte les deux niveaux. Orchidée est dans un autre bâtiment.",en:'ibis Antananarivo Ankorondrano, to your measurements. Ylang-Ylang (2nd floor) sits above Jacaranda and its entrance hall (1st floor): the view pulls the two levels apart. Orchidée is in another building.'}},
+ {r:'ilang',f:'plen',v:'room',tx:{fr:"Ylang-Ylang, vue depuis le fond : la scène et l'écran sont en face. La salle fait 25,73 m de long et s'élargit de 8,58 à 11,45 m. En plénière, les 160 chaises tiennent en 14 rangs.",en:'Ylang-Ylang seen from the back: the stage and screen are straight ahead. The room is 25.73 m long and widens from 8.58 to 11.45 m. As a plenary, the 160 chairs fit in 14 rows.'}},
+ {r:'ilang',f:'plen',v:'walk',w:{x:0,z:16.3,yaw:0,pitch:-0.05},tx:{fr:"Debout dans l'allée centrale, derrière le dernier rang : l'écran est à environ 15 m.",en:'Standing in the central aisle behind the last row: the screen is about 15 m away.'}},
+ {r:'ilang',f:'plen',v:'walk',w:{x:0,z:16.3,yaw:PI,pitch:-0.08},tx:{fr:"Demi-tour : au fond, les deux cabines d'interprétation, tournées vers la scène. Environ 8 m restent libres devant elles.",en:'Turning round: at the back, the two interpretation booths face the stage. About 8 m stay free in front of them.'}},
+ {r:'ilang',f:'r150',v:'room',tx:{fr:"Même salle en atelier : 15 tables rondes de Ø1,80 (10 places chacune), soit 150 places, en gardant la scène et les cabines.",en:'Same room as a workshop: 15 round tables Ø1.80 (10 seats each), 150 seats, keeping the stage and the booths.'}},
+ {r:'ilang',f:'r150',v:'walk',w:{x:0,z:12.9,yaw:0,pitch:-0.12},tx:{fr:"À hauteur d'yeux, face à l'écran : 1,55 m entre les bords de tables, soit environ 45 cm entre deux dossiers.",en:'At eye level, facing the screen: 1.55 m between table edges, about 45 cm between chair backs.'}},
  {r:'ilang',f:'rconf',v:'room',tx:{fr:"Version plus aérée : 19 tables (2 de Ø1,80 et 17 de Ø1,20), 156 places et 2 m entre les bords de tables.",en:'Roomier version: 19 tables (2 of Ø1.80 and 17 of Ø1.20), 156 seats and 2 m between table edges.'}},
- {r:'jaca',f:'theat',v:'room',tx:{fr:"Un étage plus bas, sous Ylang-Ylang : Jacaranda (14,38 m de long, de 8,65 à environ 10,1 m de large), 146 places en théâtre pour les sessions parallèles…",en:'One floor down, under Ylang-Ylang: Jacaranda (14.38 m long, 8.65 to about 10.1 m wide), 146 theatre seats for the parallel sessions…'}},
- {r:'jaca',f:'ronds',v:'room',tx:{fr:"…ou 60 places sur 6 tables rondes de Ø1,80, avec de la place pour circuler.",en:'…or 60 seats on 6 round tables Ø1.80, with room to move.'}},
- {r:'jaca',f:'ronds',v:'walk',w:{x:3.5,z:27.3,yaw:0,pitch:-0.08},tx:{fr:"On entre par le bout de l'allée : le couloir mène tout droit à la porte de Jacaranda.",en:'You come in at the end of the hall: the corridor leads straight to Jacaranda’s door.'}},
- {r:'orch',f:'theat',v:'room',tx:{fr:"Orchidée (11,40 × 9,20 m), dans l'autre bâtiment : 120 places en théâtre, sans cabine d'interprétation dans la salle.",en:'Orchidée (11.40 × 9.20 m), in the other building: 120 theatre seats, with no interpretation booth in the room.'}},
- {v:'over',tx:{fr:"À confirmer avec l'IBIS : 10 ou 12 places par table de 1,80 m, le stock de tables rondes et rectangulaires, le côté des écrans, la position des portes, de l'escalier et de l'ascenseur, et la fin des travaux.",en:'To confirm with IBIS: 10 or 12 seats per 1.80 m table, the stock of round and rectangular tables, screen sides, the position of doors, stairs and lift, and the end of the works.'}},
+ {r:'jaca',f:'theat',v:'walk',w:{x:3.5,z:27.3,yaw:0,pitch:-0.06},tx:{fr:"Un étage plus bas : on entre dans l'allée de Jacaranda par son extrémité. Le couloir mène tout droit à la porte de la salle, au fond.",en:'One floor down: you enter Jacaranda’s hall at its end. The corridor leads straight to the room’s door, at the far end.'}},
+ {r:'jaca',f:'theat',v:'walk',w:{x:3.4,z:13.6,yaw:0.26,pitch:-0.08},tx:{fr:"Passé la porte, on a la salle devant soi, écran au fond : 146 places en théâtre pour les sessions parallèles.",en:'Through the door, the room opens ahead with the screen at the far end: 146 theatre seats for the parallel sessions.'}},
+ {r:'jaca',f:'ronds',v:'room',tx:{fr:"Jacaranda vue depuis le fond, côté porte : 60 places sur 6 tables rondes de Ø1,80 pour le travail en groupe.",en:'Jacaranda seen from the back, door side: 60 seats on 6 round tables Ø1.80 for group work.'}},
+ {r:'orch',f:'theat',v:'room',tx:{fr:"Orchidée (11,40 × 9,20 m), dans l'autre bâtiment : 120 places en théâtre, sans cabine d'interprétation.",en:'Orchidée (11.40 × 9.20 m), in the other building: 120 theatre seats, with no interpretation booth.'}},
+ {v:'over',tx:{fr:"À confirmer avec l'IBIS : 10 ou 12 places par table de 1,80 m, le stock de tables rondes, le côté des écrans, la position des portes, de l'escalier et de l'ascenseur, et la fin des travaux.",en:'To confirm with IBIS: 10 or 12 seats per 1.80 m table, the stock of round tables, screen sides, the position of doors, stairs and lift, and the end of the works.'}},
 ];
 function tourGo(i){
- S.tour=i;app.classList.add('touring');const st=TOUR[i];
+ S.tour=i;app.classList.add('touring');viewShift();const st=TOUR[i];
  if(st.r){S.room=st.r;if(S.fmt[st.r]!==st.f){S.fmt[st.r]=st.f;setLayout(st.r)}}
  renderPanel();
  setView(st.v,st.w||{});
  $('tour-n').textContent=`${t('step')} ${i+1} / ${TOUR.length}`;$('tour-t').textContent=L2(st.tx);
  $('tour-p').disabled=i===0;$('tour-nx').textContent=i===TOUR.length-1?t('tour_end'):t('tour_next');
 }
-function tourEnd(){S.tour=-1;app.classList.remove('touring');setView(S.view==='walk'?'room':S.view)}
+function tourEnd(){S.tour=-1;app.classList.remove('touring');viewShift();setView(S.view==='walk'?'room':S.view)}
 
 /* loop */
 function tick(dt){
@@ -650,7 +650,8 @@ function tick(dt){
  renderer.render(scene,camera);updLabels(false);
 }
 function loop(ts){const dt=Math.min(0.05,(ts-(clockPrev||ts))/1000);clockPrev=ts;tick(dt);requestAnimationFrame(loop)}
-function resize(){const el=$('stage'),w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+function viewShift(){const el=$('stage'),w=el.clientWidth,h=el.clientHeight;if(S.tour>=0&&h>=600)camera.setViewOffset(w,h,0,Math.round(h*0.13),w,h);else camera.clearViewOffset()}
+function resize(){const el=$('stage'),w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();viewShift()}
 
 function init3D(){
  renderer=new TH.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
