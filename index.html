@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visite 3D salles IBIS</title>
+<meta name="claude:search" content="Interactive 3D virtual tour of three conference rooms laid out to scale for a three-day workshop. Visitors orbit the building, walk through each room at eye level, switch between seating layouts (plenary, round-table workshop, theatre, classroom) and watch tables move between them. A side panel gives capacities, the session programme by room and setup counts for the logistics team. Similar to an architect's walkthrough or a venue floor-plan viewer, in French and English.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef0f2);--mute:light-dark(#55606b,#9aa5b1);--line:light-dark(#d9dee3,#27303a);--soft:light-dark(#f2f4f6,#171d23);--slate:light-dark(#3d4b59,#b8c4cf);--yel:#ffd84a;--scene:light-dark(#e4e7ea,#0c1014)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+h1,h2,h3{line-height:1.05;margin:0;font-weight:800}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{display:grid;grid-template-columns:minmax(0,1fr);min-height:100%}
+#stage{position:relative;height:62vh;min-height:360px;background:var(--scene);overflow:hidden;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+#hdr{position:absolute;left:16px;top:14px;right:110px;pointer-events:none}
+#hdr p{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--slate)}
+#hdr h1{font-size:clamp(26px,3.2vw,40px);max-width:15ch}
+#lang{position:absolute;top:12px;right:12px;display:flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
+#lang button{border:0;background:none;min-width:44px;min-height:38px;border-radius:999px;font-weight:700;font-size:14px}
+#lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#views{position:absolute;left:12px;bottom:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#views button{border:1px solid var(--line);background:var(--bg);min-height:44px;padding:0 14px;border-radius:8px;font-weight:700;font-size:14px}
+#views button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#hint{font-size:13px;color:var(--slate);background:color-mix(in srgb,var(--bg) 80%,transparent);padding:4px 8px;border-radius:6px}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lb{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-size:13px;font-weight:700;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:3px 8px;border-radius:6px;pointer-events:none}
+.lb.room{pointer-events:auto;cursor:pointer;font-size:14px;padding:5px 10px;box-shadow:0 2px 8px rgb(0 0 0/.12)}
+.lb.room span{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+.lb.note{font-weight:500;color:var(--slate)}
+@media (max-width:600px){.lb.room span{display:none}.lb{font-size:13px}.lb.note,.lb.hotel{display:none!important}}
+#pad{position:absolute;right:12px;bottom:64px;display:none;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:4px}
+#pad button{border:1px solid var(--line);background:var(--bg);border-radius:8px;font-size:18px;font-weight:800;touch-action:none}
+#pad .u{grid-column:2}
+#app.walk #pad{display:grid}
+#tour{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:none;box-shadow:0 6px 24px rgb(0 0 0/.18)}
+#app.touring #tour{display:block}
+#tour small{font-size:13px;font-weight:700;color:var(--mute)}
+#tour p{margin:4px 0 10px;font-size:15px;line-height:1.45}
+#tour div{display:flex;gap:6px;justify-content:flex-end}
+#tour button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:14px}
+#tour button.nx{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#tour button{flex:none}#app.touring #hint{display:none}
+#app.touring #pad{display:none}
+@media (max-width:600px){#pad{bottom:124px}#app.walk #hint{display:none}}
+@media (max-width:600px){#tour{padding:10px 12px;bottom:60px}#tour p{font-size:14px;margin:2px 0 8px}#tour button{min-height:40px;padding:0 10px}}
+#msg{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;color:var(--slate);padding:24px;text-align:center}
+@media (min-width:900px){
+  html,body{overflow:hidden}
+  #app{grid-template-columns:minmax(0,1fr) 400px;height:100%}
+  #stage{height:100%}
+  #panel{overflow-y:auto;border-left:1px solid var(--line)}
+}
+</style>
+<div id="app">
+<section id="stage" aria-label="Maquette 3D">
+  <div id="msg" data-i="loading">Chargement de la maquette 3D…</div>
+  <div id="labels"></div>
+  <header id="hdr">
+    <p data-i="kicker">Évaluation à cinq ans · CEPF · 19–21 janvier 2027</p>
+    <h1 data-i="h1">Visite des salles, Hôtel IBIS</h1>
+  </header>
+  <div id="lang" role="group" aria-label="Langue">
+    <button id="lg-fr" aria-pressed="true">FR</button><button id="lg-en" aria-pressed="false">EN</button>
+  </div>
+  <div id="views">
+    <button id="v-over" data-i="v_over">Ensemble</button>
+    <button id="v-room" data-i="v_room">Salle</button>
+    <button id="v-walk" data-i="v_walk">À pied</button>
+    <button id="v-tour" data-i="v_tour">Visite guidée</button>
+    <span id="hint" data-i="hint_orbit">Glisser pour tourner · molette ou pincer pour zoomer · cliquer une salle</span>
+  </div>
+  <div id="pad" aria-label="Déplacement">
+    <button class="u" data-mv="f" aria-label="Avancer">▲</button>
+    <button data-mv="l" aria-label="Gauche">◀</button><button data-mv="b" aria-label="Reculer">▼</button><button data-mv="r" aria-label="Droite">▶</button>
+  </div>
+  <div id="tour" aria-live="polite"><small id="tour-n"></small><p id="tour-t"></p>
+    <div><button id="tour-x" data-i="tour_end">Terminer</button><button id="tour-p" data-i="tour_prev">Précédent</button><button id="tour-nx" class="nx" data-i="tour_next">Suivant</button></div>
+  </div>
+</section>
+
+<style>
+#panel{background:var(--bg);padding:18px 16px 28px}
+#panel h2{font-size:15px;font-weight:800;margin:22px 0 8px}
+#rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#rooms button{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;min-height:56px;line-height:1.2}
+#rooms button b{display:block;font-size:15px}
+#rooms button span{display:block;font-size:13px;color:var(--mute)}
+#rooms button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#rooms button[aria-pressed=true] span{color:inherit;opacity:.75}
+#fmts{display:flex;flex-direction:column;gap:4px}
+.fm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;min-height:48px}
+.fm .nm{font-weight:700;font-size:15px}
+.fm .st{font-size:13px;color:var(--mute)}
+.fm .bar{grid-column:1/-1;height:6px;background:var(--soft);border-radius:3px;overflow:hidden}
+.fm .bar i{display:block;height:100%;background:var(--slate)}
+.fm .num{font-weight:800;font-size:16px}
+.fm[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.fm[aria-pressed=true] .bar i{background:var(--ink)}
+#tg{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+#tg label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:0 12px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+#tg input{width:18px;height:18px;accent-color:var(--ink)}
+#tabs{display:flex;gap:0;margin-top:24px;border-bottom:1px solid var(--line)}
+#tabs button{flex:1;border:0;background:none;min-height:46px;font-weight:700;font-size:15px;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px}
+#tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+#tab{padding-top:6px}
+#tab p{margin:6px 0;font-size:15px}
+.key{display:flex;gap:18px;align-items:flex-end;margin:12px 0 6px;flex-wrap:wrap}
+.key div{font-size:13px;color:var(--mute);font-weight:600}
+.key b{display:block;font-size:40px;line-height:1;color:var(--ink);font-weight:800}
+.key .hi b{background:var(--yel);color:#101418;padding:4px 8px;border-radius:4px}
+.chip{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;border:1px solid var(--line)}
+.chip.ret{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.chk{background:var(--yel);color:#101418;border-color:var(--yel)}
+.cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.cnt div{background:var(--soft);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--mute);font-weight:600}
+.cnt b{display:block;font-size:24px;color:var(--ink);line-height:1.1}
+ul.ck{margin:6px 0;padding-left:18px;font-size:15px}
+ul.ck li{margin:6px 0}
+#days{display:flex;gap:4px;margin:6px 0 8px}
+#days button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:44px;font-size:14px;font-weight:700;line-height:1.15}
+#days button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sl{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.35}
+.sl time{font-weight:800;color:var(--slate)}
+.sl.br{color:var(--mute)}
+.sl .ps{display:grid;gap:6px}
+.go{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px;min-height:44px;font-size:14px;line-height:1.3}
+.go em{flex:none;font-style:normal;font-weight:800;font-size:13px;white-space:nowrap}
+.go.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.src{margin-top:26px;font-size:13px;color:var(--mute)}
+.cmp{display:grid;gap:4px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.cmp>span{font-weight:700}
+.cmp div{display:grid;grid-template-columns:minmax(0,1fr) 44px 76px;align-items:center;gap:8px;position:relative}
+.cmp i{display:block;height:12px;background:var(--ink);border-radius:2px;grid-column:1;grid-row:1}
+.cmp .h i{background:var(--yel)}
+.cmp b{font-size:15px;text-align:right}.cmp small{font-size:13px;color:var(--mute)}
+</style>
+<aside id="panel">
+  <div id="rooms" role="group" aria-label="Salles"></div>
+  <h2 id="fm-h" data-i="formats">Formats de la salle</h2>
+  <div id="fmts"></div>
+  <div id="tg">
+    <label><input type="checkbox" id="t-people"> <span data-i="t_people">Montrer les participants</span></label>
+    <label><input type="checkbox" id="t-walls" checked> <span data-i="t_walls">Murs</span></label>
+  </div>
+  <div id="tabs" role="tablist">
+    <button role="tab" id="tb-client" aria-selected="true" data-i="tab_client">Client</button>
+    <button role="tab" id="tb-part" aria-selected="false" data-i="tab_part">Participants</button>
+    <button role="tab" id="tb-log" aria-selected="false" data-i="tab_log">Logistique</button>
+  </div>
+  <div id="tab" role="tabpanel"></div>
+  <p class="src" data-i="src">Sources : « Configuration_salles_IBIS v2 » (21 oct. 2026) et « Agenda V3 » (version de travail du 10 déc. 2026). Salles et mobilier à l'échelle ; position des bâtiments, des portes et de l'escalier schématique.</p>
+</aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+/* ---------- texts ---------- */
+const TX = {
+fr:{real_h:"La maquette face aux chiffres publiés",lbl_plan:'Maquette',lbl_hotel:'Fiche hôtel',
+real_src:"Maquette : tes mesures du 13 déc. Fiche hôtel : chiffres publiés par Accor et les annuaires d'événementiel, sans date de mise à jour. Les capacités d'hôtel sont des maximums standard ; la maquette garde la bande des cabines et des allées de sécurité.",
+real_ilang:"Tes mesures (25,73 m de long, de 8,58 à 11,45 m de large) donnent environ 258 m², bien plus que les 150 m² et 180 places qu'Accor annonce pour sa plus grande salle : la fiche publique semble dépassée. Les 150 en tables rondes tiennent, scène et cabines comprises.",
+real_jaca:"Tes mesures donnent 14,38 m de long et 8,65 m de large côté écran. D'après tes croquis, la salle s'élargit vers le mur de la porte, jusqu'à environ 10,1 m, soit environ 135 m² (largeur à mesurer). L'allée d'entrée fait 13,40 m de long derrière ce mur. Aucune salle de cette taille dans les fiches publiques.",
+real_orch:"Tes mesures (11,40 × 9,20 m, soit 105 m²) confirment à peu près les 110 m² des annuaires pour « Orchidées ».",
+r_area:'Surface (m²)',r_theat:'Théâtre',r_class:"Banc d'école",r_u:'En U',
+hotel_h:"L'hôtel",
+hotel_p:"ibis Antananarivo Ankorondrano, Route des Hydrocarbures. Ascenseur et accès pour personnes à mobilité réduite signalés dans les fiches publiques. Les participants logés au Novotel Convention & Spa sont à environ 700 m.",
+works_h:'Travaux à l’hôtel',
+works_p:"Le site Accor signale une rénovation des chambres en journée, avec du bruit possible, et la piscine fermée temporairement. Faire confirmer que les travaux seront finis pour le 19 janvier 2027, ou qu'ils s'arrêteront pendant l'atelier.",
+novo_h:'Participants logés au Novotel',
+novo_p:"L'agenda demande encore comment les participants du Novotel Convention & Spa (à environ 700 m) feront leur check-in et leur dépôt de bagages le 19 janvier au matin.",
+survey_h:'Relevé à faire sur place',
+survey:["Fait le 13 déc. : longueurs et largeurs des trois salles et de l'allée d'entrée.","Hauteur sous plafond, poutres et retombées (pour l'écran et les cabines de 2,1 m).","Position et largeur de chaque porte, sens d'ouverture, sorties de secours.","Piliers, fenêtres, rideaux ou occultation, climatisation.","Prises électriques et emplacement possible de la régie son et des cabines.","Ascenseur : desserte des étages des salles et taille de la cabine pour monter les cabines d'interprétation.","Chemin réel entre Jacaranda, Ylang-Ylang et Orchidée (escalier, couloirs, extérieur), avec le temps de trajet.","Une photo du plan d'évacuation de chaque étage : c'est souvent le plan coté le plus fiable."],
+loading:'Chargement de la maquette 3D…',fail:"La maquette 3D n'a pas pu se charger (WebGL indisponible ou bibliothèque bloquée). Le panneau reste utilisable.",
+kicker:'Évaluation à cinq ans · CEPF · 19–21 janvier 2027',h1:'Visite des salles, Hôtel IBIS',
+v_over:'Ensemble',v_room:'Salle',v_walk:'À pied',v_tour:'Visite guidée',
+hint_orbit:'Glisser pour tourner · molette ou pincer pour zoomer · cliquer une salle',hint_walk:'Glisser pour regarder · flèches ou ZQSD / WASD pour marcher',
+tour_end:'Terminer',tour_prev:'Précédent',tour_next:'Suivant',step:'Étape',
+formats:'Formats de la salle',t_people:'Montrer les participants',t_walls:'Murs',
+tab_client:'Client',tab_part:'Participants',tab_log:'Logistique',
+src:"Sources : tes mesures du 13 déc. 2026 (salles, allée d'entrée, tables rondes Ø1,20 et Ø1,80), « Configuration_salles_IBIS v2 » (formats et hypothèses), « Agenda V3 » (version de travail du 10 déc.), site Accor et annuaires d'événementiel. Positions de l'écran, des portes, de l'escalier et de l'ascenseur : à confirmer.",
+floor2:'2e étage',floor1:'1er étage',bldgB:'Autre bâtiment',ret:'Retenu',alt:'Alternative',chk:'À vérifier',rect:'tables 1,2 × 0,6',rt18:'rondes Ø1,8',rt12:'rondes Ø1,2',r_round:'Tables rondes Ø1,8 (scène et cabines)',lbl_ante:"Allée d'entrée",lbl_entree:'Entrée',lbl_porte:'Porte',lbl_core:'Escalier et ascenseur (position à confirmer)',lbl_stacked:'Jacaranda et son allée sont sous Ylang-Ylang (vue écartée) · escalier et ascenseur à situer',
+pers:'personnes',exh:'exposants',tables:'tables',chairs:'chaises',cabins:'cabines',kaks:'kakémonos',stacks:'chaises empilées',
+cap:'Capacité',tb:'Tables',area:'Surface',
+where:'Accès',interp:'Interprétation',prog:'Où se passe chaque session',
+prog_note:"D'après l'Agenda V3 (version de travail) : salle principale = Ylang-Ylang, deuxième salle = Jacaranda. Les pauses et le networking n'ont pas encore de salle attribuée.",
+count:'Comptage de la maquette',ok:'conforme au plan',change:'Changement de format',change_none:'Choisis un autre format de cette salle pour voir ce qui bouge.',
+stock:'Stock de tables',confirm:"À confirmer avec l'IBIS",
+lbl_stage:'Scène et écran',lbl_screen:'Écran',lbl_cab:"Cabines d'interprétation",lbl_stack:'80 chaises empilées',lbl_cabout:'Cabines hors salle',lbl_stair:'Escalier 1er ↔ 2e (position à confirmer)',
+lbl_fix:'Fixes',lbl_rot:'Tournants',
+days:['J1 · mar. 19','J2 · mer. 20','J3 · jeu. 21'],
+w_ilang:"2e étage du bâtiment principal, au-dessus de Jacaranda. L'hôtel a un ascenseur : vérifier qu'il dessert l'étage des salles (matériel, personnes à mobilité réduite).",
+w_jaca:"1er étage, sous Ylang-Ylang. On entre par le bout de l'allée : le couloir mène tout droit à la porte de la salle, dans le mur des cabines.",
+w_orch:"Dans un autre bâtiment de l'hôtel selon ton plan (les fiches publiques ne parlent que d'un bâtiment : à confirmer). Prévoir la signalétique et le temps de trajet.",
+i_back:"Deux cabines au fond de la salle, face à l'écran.",
+i_out:"Cabines dans une pièce ou un couloir voisin avec retour vidéo, ou interprétation portative sans cabine.",
+i_corner:"Deux cabines regroupées dans un coin du fond.",
+mv:(a,b,m,ad,rm,ca,cr)=>`${a} → ${b} : ${m} tables déplacées, ${ad} ajoutées, ${rm} retirées. Chaises : +${ca} / −${cr}.`,
+stockTxt:"Tables rondes : 15 de Ø1,80 pour l'atelier à 150 dans Ylang-Ylang, plus 6 si Jacaranda est aussi en tables rondes (21 au total). Version confort : 2 de Ø1,80 et 17 de Ø1,20. Tables rectangulaires de 1,2 × 0,6 m, à confirmer : seulement pour les versions banc d'école (82 à Ylang-Ylang, 32 à Jacaranda, 24 à Orchidée).",
+conf:["Places par table de 1,80 m : 10 comme prévu, ou 12 (courant pour ce diamètre). À 12, 13 tables suffisent pour 150.","Stock réel : au moins 15 tables de Ø1,80 (21 si Jacaranda est en tables rondes en même temps), et où les ranger pendant la plénière.","Tables rectangulaires de 1,2 × 0,6 m : il n'en faut que pour les versions banc d'école.","Côté de l'écran dans Jacaranda et Orchidée : la maquette le met sur le petit côté.","Allée d'entrée de Jacaranda : si 2,84 m est la largeur du couloir, la largeur réelle au mur de la porte, et où sont l'escalier et l'ascenseur.","Longueurs : Jacaranda (14,38 m) plus l'allée (13,40 m) font 27,78 m, soit 2 m de plus que Ylang-Ylang (25,73 m). Une cote est à revérifier, ou l'allée dépasse sous le bâtiment.","Dimensions réelles des cabines : beaucoup de modèles mobiles font 1,6 × 1,6 m, pas 1,5 m.","Portes, piliers et sorties de secours dans chaque salle.","Bâtiment d'Orchidée : les fiches publiques ne citent qu'un bâtiment."],
+},
+en:{real_h:'The model vs published figures',lbl_plan:'Model',lbl_hotel:'Hotel sheet',
+real_src:'Model: your measurements of 13 Dec. Hotel sheet: figures published by Accor and event-venue directories, with no update date. Hotel capacities are standard maximums; the model keeps the booth strip and safety aisles.',
+real_ilang:'Your measurements (25.73 m long, 8.58 to 11.45 m wide) give about 258 m², far more than the 150 m² and 180 seats Accor states for its largest room: the public sheet looks out of date. The 150 at round tables fit, stage and booths included.',
+real_jaca:'Your measurements give 14.38 m long and 8.65 m wide at the screen end. From your sketches, the room widens towards the door wall, to about 10.1 m, about 135 m² (width to measure). The entrance hall is 13.40 m long behind that wall. No room of that size in the public sheets.',
+real_orch:'Your measurements (11.40 × 9.20 m, i.e. 105 m²) roughly confirm the 110 m² directories give for “Orchidées”.',
+r_area:'Area (m²)',r_theat:'Theatre',r_class:'Classroom',r_u:'U-shape',
+hotel_h:'The hotel',
+hotel_p:'ibis Antananarivo Ankorondrano, Route des Hydrocarbures. Lift and step-free access are listed in public sheets. Participants staying at the Novotel Convention & Spa are about 700 m away.',
+works_h:'Works at the hotel',
+works_p:'The Accor site mentions daytime renovation of guest rooms, with possible noise, and the pool temporarily closed. Get confirmation that works will be over by 19 January 2027, or paused during the workshop.',
+novo_h:'Participants staying at the Novotel',
+novo_p:'The agenda still asks how participants from the Novotel Convention & Spa (about 700 m away) will check in and drop their luggage on the morning of 19 January.',
+survey_h:'On-site survey to do',
+survey:['Done on 13 Dec: lengths and widths of the three rooms and the entrance hall.','Ceiling height, beams and drops (for the screen and the 2.1 m booths).','Position and width of every door, opening direction, emergency exits.','Pillars, windows, curtains or blackout, air conditioning.','Power sockets and possible spots for the sound desk and booths.','Lift: which floors it serves and car size to bring the interpretation booths up.','Actual route between Jacaranda, Ylang-Ylang and Orchidée (stairs, corridors, outdoors), with walking time.','A photo of the evacuation plan on each floor: often the most reliable dimensioned plan.'],
+loading:'Loading the 3D model…',fail:'The 3D model could not load (WebGL unavailable or library blocked). The panel still works.',
+kicker:'Five-Year Assessment · CEPF · 19–21 January 2027',h1:'Room tour, Hôtel IBIS',
+v_over:'Overview',v_room:'Room',v_walk:'Walk',v_tour:'Guided tour',
+hint_orbit:'Drag to orbit · scroll or pinch to zoom · click a room',hint_walk:'Drag to look around · arrow keys or WASD to walk',
+tour_end:'Finish',tour_prev:'Back',tour_next:'Next',step:'Step',
+formats:'Room layouts',t_people:'Show participants',t_walls:'Walls',
+tab_client:'Client',tab_part:'Participants',tab_log:'Logistics',
+src:'Sources: your measurements of 13 Dec 2026 (rooms, entrance hall, Ø1.20 and Ø1.80 round tables), “Configuration_salles_IBIS v2” (layouts and assumptions), “Agenda V3” (working draft, 10 Dec), Accor site and event-venue directories. Screen, door, stair and lift positions: to confirm.',
+floor2:'2nd floor',floor1:'1st floor',bldgB:'Other building',ret:'Selected',alt:'Alternative',chk:'To verify',rect:'1.2 × 0.6 tables',rt18:'rounds Ø1.8',rt12:'rounds Ø1.2',r_round:'Round tables Ø1.8 (stage and booths)',lbl_ante:'Entrance hall',lbl_entree:'Entrance',lbl_porte:'Door',lbl_core:'Stairs and lift (position to confirm)',lbl_stacked:'Jacaranda and its hall sit under Ylang-Ylang (exploded view) · stairs and lift to locate',
+pers:'people',exh:'exhibitors',tables:'tables',chairs:'chairs',cabins:'booths',kaks:'roll-up banners',stacks:'stacked chairs',
+cap:'Capacity',tb:'Tables',area:'Area',
+where:'Getting there',interp:'Interpretation',prog:'Where each session happens',
+prog_note:'From Agenda V3 (working draft): main room = Ylang-Ylang, second room = Jacaranda. Breaks and networking have no room assigned yet.',
+count:'Model count',ok:'matches the plan',change:'Layout change',change_none:'Pick another layout for this room to see what moves.',
+stock:'Table stock',confirm:'To confirm with IBIS',
+lbl_stage:'Stage and screen',lbl_screen:'Screen',lbl_cab:'Interpretation booths',lbl_stack:'80 stacked chairs',lbl_cabout:'Booths outside the room',lbl_stair:'Stairs 1st ↔ 2nd (position to confirm)',
+lbl_fix:'Fixed',lbl_rot:'Rotating',
+days:['D1 · Tue 19','D2 · Wed 20','D3 · Thu 21'],
+w_ilang:'2nd floor of the main building, above Jacaranda. The hotel has a lift: check it serves the meeting-room floor (equipment, reduced mobility).',
+w_jaca:'1st floor, under Ylang-Ylang. You come in at the end of the hall: the corridor leads straight to the room’s door, in the booth wall.',
+w_orch:'In another building of the hotel according to your plan (public sheets mention a single building: to confirm). Plan signage and walking time.',
+i_back:'Two booths at the back of the room, facing the screen.',
+i_out:'Booths in a nearby room or corridor with a video feed, or portable interpretation without booths.',
+i_corner:'Two booths grouped in one back corner.',
+mv:(a,b,m,ad,rm,ca,cr)=>`${a} → ${b}: ${m} tables moved, ${ad} added, ${rm} removed. Chairs: +${ca} / −${cr}.`,
+stockTxt:'Round tables: 15 of Ø1.80 for the 150 workshop in Ylang-Ylang, plus 6 if Jacaranda also runs round tables (21 in all). Roomy version: 2 of Ø1.80 and 17 of Ø1.20. 1.2 × 0.6 m rectangular tables, to confirm: only for the classroom versions (82 in Ylang-Ylang, 32 in Jacaranda, 24 in Orchidée).',
+conf:['Seats per 1.80 m table: 10 as planned, or 12 (usual for this size). At 12, 13 tables are enough for 150.','Actual stock: at least 15 Ø1.80 tables (21 if Jacaranda runs round tables at the same time), and where to store them during the plenary.','1.2 × 0.6 m rectangular tables: only needed for the classroom versions.','Screen side in Jacaranda and Orchidée: the model puts it on the short wall.','Jacaranda’s entrance hall: whether 2.84 m is the corridor width, the real width at the door wall, and where the stairs and lift are.','Lengths: Jacaranda (14.38 m) plus the hall (13.40 m) make 27.78 m, 2 m more than Ylang-Ylang (25.73 m). One measurement needs checking, or the hall extends further.','Real booth size: many mobile models are 1.6 × 1.6 m, not 1.5 m.','Doors, pillars and emergency exits in each room.','Orchidée’s building: public sheets mention only one building.'],
+}};
+let LANG='fr';
+const t=k=>TX[LANG][k];
+const L2=o=>o[LANG];
+
+/* ---------- rooms & geometry helpers ---------- */
+const ROOMS={
+ ilang:{id:'ilang',name:'Ylang-Ylang',L:25.73,w0:8.58,w1:11.45,area:257.7,fl:'floor2',pos:[0,13.1,0]},
+ jaca:{id:'jaca',name:'Jacaranda',L:14.38,w0:8.65,w1:10.1,area:134.8,fl:'floor1',pos:[0,3.6,0],ante:{L:27.78,w1:11.45},Lv:27.78},
+ orch:{id:'orch',name:'Orchidée',L:11.40,w0:9.20,w1:9.20,area:104.9,fl:'bldgB',pos:[18,0,5]},
+};
+const W=(R,z)=>R.w0+(R.w1-R.w0)*Math.max(0,Math.min(R.L,z))/R.L;
+const H=(R,z)=>W(R,z)/2;
+const ang=R=>Math.atan2((R.w1-R.w0)/2,R.L);
+const face=(dx,dz)=>Math.atan2(dx,dz);
+const PI=Math.PI,TOS=PI; // facing the screen (-z)
+
+/* Tojo's plan of Jacaranda's entrance zone (drawing px) mapped onto the measured lengths; widths follow the model */
+const JW=z=>{const R=ROOMS.jaca;return z<=R.L?W(R,z):R.w1+(R.ante.w1-R.w1)*(z-R.L)/(R.ante.L-R.L)};
+const dp=(xd,yd)=>{const R=ROOMS.jaca,z=R.L+(683-xd)/392*(R.ante.L-R.L),yt=91+87*(xd-291)/858,yb=537-87*(xd-291)/858;return[((yd-yt)/(yb-yt)-0.5)*JW(z),z]};
+const cabBack=R=>[{x:-0.8,z:R.L-0.8,r:PI},{x:0.8,z:R.L-0.8,r:PI}];
+function trim(rows,target,key){let tot=rows.reduce((s,r)=>s+r.n,0);while(tot>target){let k=0;rows.forEach((r,i)=>{if(r.n>rows[k].n)k=i});rows[k].n--;tot--;}}
+
+/* round tables: Ø1,8 m = 10 places, Ø1,2 m = 8 places (layouts computed from the real dimensions) */
+const RT={"yl150":[[-1.675,4.45,1.8],[1.675,4.45,1.8],[-1.675,7.85,1.8],[1.675,7.85,1.8],[-1.675,11.25,1.8],[1.675,11.25,1.8],[-3.35,14.65,1.8],[0.0,14.65,1.8],[3.35,14.65,1.8],[-3.35,18.05,1.8],[0.0,18.05,1.8],[3.35,18.05,1.8],[-3.35,21.45,1.8],[0.0,21.45,1.8],[3.35,21.45,1.8]],"ylconf":[[-1.6,4.15,1.2],[1.6,4.15,1.2],[-3.2,6.95,1.2],[0.0,6.95,1.2],[3.2,6.95,1.2],[-1.6,9.75,1.2],[1.6,9.75,1.2],[-3.2,12.55,1.2],[0.0,12.55,1.2],[3.2,12.55,1.2],[-1.6,15.35,1.2],[1.6,15.35,1.2],[-3.2,18.15,1.2],[0.0,18.15,1.2],[3.2,18.15,1.2],[-1.6,20.95,1.2],[1.6,20.95,1.2],[-3.8,23.75,1.8],[3.8,23.75,1.8]],"ja60":[[-1.9,2.65,1.8],[1.9,2.65,1.8],[-1.9,6.5,1.8],[1.9,6.5,1.8],[-1.9,10.35,1.8],[1.9,10.35,1.8]],"ja96":[[-2.75,2.5,1.2],[0.0,2.5,1.2],[2.75,2.5,1.2],[-2.75,5.25,1.2],[0.0,5.25,1.2],[2.75,5.25,1.2],[-2.75,8.0,1.2],[0.0,8.0,1.2],[2.75,8.0,1.2],[-2.75,10.75,1.2],[0.0,10.75,1.2],[2.75,10.75,1.2]],"or72":[[-2.75,2.5,1.2],[0.0,2.5,1.2],[2.75,2.5,1.2],[-2.75,5.25,1.2],[0.0,5.25,1.2],[2.75,5.25,1.2],[-2.75,8.0,1.2],[0.0,8.0,1.2],[2.75,8.0,1.2]]};
+function rounds(list,extra){const o=Object.assign({r18:[],r12:[],chair:[]},extra);
+ for(const[x,z,d]of list){const big=d===1.8,n=big?10:8,rad=big?1.2:0.9;(big?o.r18:o.r12).push({x,z,r:0});
+  for(let k=0;k<n;k++){const a=2*PI*k/n+PI/n;o.chair.push({x:x+rad*Math.sin(a),z:z+rad*Math.cos(a),r:face(-Math.sin(a),-Math.cos(a))})}}
+ return o}
+/* chairs in rows facing the screen: central aisle a, side aisles s; target fills front rows first */
+function rowsT(R,z0,zmax,a,s,target){const ch=[];
+ for(let z=z0;z+0.25<=zmax;z+=0.9){const n=Math.floor(((W(R,z-0.25)-2*s-a)/2)/0.5);
+  for(let j=0;j<n;j++)for(const sd of[-1,1]){if(target&&ch.length>=target)return ch;ch.push({x:sd*(a/2+0.25+j*0.5),z,r:TOS})}}
+ return ch}
+function ecole(R,z0,zmax,cab=true){const o={table:[],chair:[],cabin:cab?cabBack(R):[]};
+ for(let z=z0;z+0.9<=zmax;z+=1.4){const n=Math.floor((W(R,z-0.3)/2-0.6-0.5)/1.2);
+  for(let k=0;k<n;k++)for(const sd of[-1,1]){const x=sd*(1.2+k*1.2);o.table.push({x,z,r:0});for(const d of[-0.3,0.3])o.chair.push({x:x+d,z:z+0.65,r:TOS})}}
+ return o}
+/* Ylang-Ylang */
+function ilPlen(R){return{chair:rowsT(R,3.5,R.L-1.8,1.2,1.0,160),stage:[{x:0,z:1.2,r:0}],cabin:cabBack(R)}}
+const D=(fr,en)=>({fr,en});
+const CFG={
+ ilang:[
+  {id:'plen',n:D('Plénière','Plenary'),p:160,tb:0,st:'ret',b:ilPlen,d:D(`160 chaises en 14 rangs face à la scène, allée centrale de 1,20 m et allées latérales de 1 m. Dans cette disposition, la salle en tient jusqu'à 290 : les 160 laissent environ 8 m libres au fond, avant les cabines, pour l'accueil ou le café.`,`160 chairs in 14 rows facing the stage, 1.20 m central aisle and 1 m side aisles. Laid out this way the room holds up to 290: the 160 leave about 8 m free at the back, before the booths, for welcome or coffee.`)},
+  {id:'r150',n:D('Atelier tables rondes · 150','Round-table workshop · 150'),p:150,tb:15,st:'ret',b:R=>rounds(RT.yl150,{stage:[{x:0,z:1.2,r:0}],cabin:cabBack(R)}),d:D(`15 tables rondes de Ø1,80 à 10 places, en gardant la scène et les deux cabines au fond. Espacement minimum courant : 1,55 m entre les bords de tables, soit environ 45 cm entre deux dossiers. Le chiffre annoncé par l'hôtel tient.`,`15 round tables Ø1.80 of 10 seats, keeping the stage and the two booths at the back. Usual minimum spacing: 1.55 m between table edges, about 45 cm between chair backs. The hotel's figure holds.`)},
+  {id:'rconf',n:D('Atelier tables rondes · confort','Round-table workshop · roomy'),p:156,tb:19,st:'alt',b:R=>rounds(RT.ylconf,{stage:[{x:0,z:1.2,r:0}],cabin:cabBack(R)}),d:D(`19 tables (2 de Ø1,80 et 17 de Ø1,20) pour 156 places, avec 2 m entre les bords de tables : on circule mieux, mais il faut 17 petites tables.`,`19 tables (2 of Ø1.80 and 17 of Ø1.20) for 156 seats, with 2 m between table edges: easier to move around, but 17 small tables are needed.`)},
+  {id:'ecole',n:D("Banc d'école",'Classroom'),p:0,tb:0,st:'alt',b:R=>ecole(R,3.0,R.L-1.8),d:D(`Rangées de tables face à la scène de part et d'autre d'une allée de 1,20 m, 2 à 3 tables de chaque côté selon la largeur : 164 places, mais 82 tables rectangulaires.`,`Rows of tables facing the stage either side of a 1.20 m aisle, 2 to 3 tables per side depending on the width: 164 seats, but 82 rectangular tables.`)},
+ ],
+ jaca:[
+  {id:'theat',n:D('Théâtre','Theatre'),p:0,tb:0,st:'ret',b:R=>({chair:rowsT(R,1.8,R.L-1.8,1.0,0.9),cabin:cabBack(R)}),d:D(`146 chaises en 12 rangs (12 à 14 par rang, la salle s'élargissant vers le fond), allée centrale de 1 m et allées latérales de 0,90 m, avec les deux cabines au fond.`,`146 chairs in 12 rows (12 to 14 per row as the room widens towards the back), 1 m central aisle and 0.90 m side aisles, with the two booths at the back.`)},
+  {id:'ronds',n:D('Tables rondes Ø1,8','Round tables Ø1.8'),p:60,tb:6,st:'ret',b:R=>rounds(RT.ja60,{cabin:cabBack(R)}),d:D(`6 tables rondes de Ø1,80 à 10 places, cabines au fond, environ 2 m entre les bords de tables. Le format le plus confortable pour le travail en groupe.`,`6 round tables Ø1.80 of 10 seats, booths at the back, about 2 m between table edges. The roomiest layout for group work.`)},
+  {id:'ronds12',n:D('Tables rondes Ø1,2','Round tables Ø1.2'),p:96,tb:12,st:'alt',b:R=>rounds(RT.ja96,{cabin:cabBack(R)}),d:D(`12 tables rondes de Ø1,20 à 8 places, au minimum courant de 1,55 m entre les bords de tables, cabines au fond.`,`12 round tables Ø1.20 of 8 seats at the usual minimum of 1.55 m between table edges, booths at the back.`)},
+  {id:'ecole',n:D("Banc d'école",'Classroom'),p:0,tb:0,st:'alt',b:R=>ecole(R,2.0,R.L-1.8),d:D(`7 rangées de 4 à 6 tables autour d'une allée de 1,20 m, cabines au fond : 64 places.`,`7 rows of 4 to 6 tables around a 1.20 m aisle, booths at the back: 64 seats.`)},
+ ],
+ orch:[
+  {id:'in',n:D('Théâtre, cabines au fond','Theatre, booths at the back'),p:0,tb:0,st:'ret',b:R=>({chair:rowsT(R,1.6,R.L-1.8,1.0,0.9),cabin:cabBack(R)}),d:D(`108 chaises en 9 rangs, allée centrale de 1 m et allées latérales de 0,90 m, avec les deux cabines au fond. L'objectif de 70 est largement dépassé.`,`108 chairs in 9 rows, 1 m central aisle and 0.90 m side aisles, with the two booths at the back. Well above the 70-person target.`)},
+  {id:'out',n:D('Théâtre, cabines hors salle','Theatre, booths outside'),p:0,tb:0,st:'alt',cabOut:1,b:R=>({chair:rowsT(R,1.6,R.L-0.6,1.0,0.9),cabin:[]}),d:D(`Sans cabines dans la salle, on gagne une rangée : 120 places.`,`Without booths in the room, one more row: 120 seats.`)},
+  {id:'ronds',n:D('Tables rondes Ø1,2','Round tables Ø1.2'),p:72,tb:9,st:'alt',b:R=>rounds(RT.or72,{cabin:cabBack(R)}),d:D(`9 tables rondes de Ø1,20 à 8 places, cabines au fond, 1,55 m entre les bords de tables. Adapté aux side meetings.`,`9 round tables Ø1.20 of 8 seats, booths at the back, 1.55 m between table edges. Suits side meetings.`)},
+  {id:'ecole',n:D("Banc d'école",'Classroom'),p:0,tb:0,st:'alt',b:R=>ecole(R,1.6,R.L-1.8),d:D(`6 rangées de 4 tables autour d'une allée de 1,20 m, cabines comprises : 48 places.`,`6 rows of 4 tables around a 1.20 m aisle, booths included: 48 seats.`)},
+ ],
+};
+const TYPES=['table','r18','r12','chair','stage','cabin','stack','kak','stand'];
+for(const rid in CFG)for(const f of CFG[rid]){const lay=f.b(ROOMS[rid]);for(const ty of TYPES)lay[ty]=lay[ty]||[];f.lay=lay;
+ f.got={p:f.unit==='exh'?lay.stand.length:lay.chair.length,tb:lay.table.length+lay.r18.length+lay.r12.length};
+ if(!f.p){f.p=f.got.p;f.tb=f.got.tb}}
+
+/* ---------- hotel-published figures (Accor + directories) ---------- */
+const REAL={
+ ilang:{rows:[['r_area',258,150],['r_theat',290,180],['r_class',164,90],['r_round',150,140]]},
+ jaca:{rows:[]},
+ orch:{rows:[['r_area',105,110],['r_theat',120,100],['r_class',48,55]]},
+};
+/* ---------- programme (Agenda V3) ---------- */
+const PROG=[
+ [['08:00','Welcoming participants & registration'],['09:00','Opening speeches by CEPF and MEDD','I'],['09:30','Presentation of the CEPF programme','I'],['10:00','Logistics & housekeeping briefing · coffee break / press conference','I'],['10:30','Ecosystem-based Adaptation in the national context','I'],
+  ['11:10',['Project results · SD1 Terrestrial/forest watershed restoration','Project results · SD1 Coastal protected area management']],['12:00','Lunch break and group photo'],
+  ['13:00',['Project results · SD1 Terrestrial/forest watershed restoration','Project results · SD1 Coastal restoration']],['13:50','Restoration best practice: lessons learned and tools','I'],['14:20','Feedback to CEPF and RIT','I'],['14:50','Networking space & coffee break'],['15:40','Feedback from networking space','I'],
+  ['15:50',['Project results · SD1 Terrestrial protected area management','Project results · SD1 Agroforestry']],['16:40',['Project results · SD4 Research','Project results · SD2 Early warning systems']],['17:30','Closing of Day 1: message from the Team Leader','I'],['17:40','Hotel room allocation']],
+ [['08:30',"Presentation of the day's agenda",'I'],['08:40','Progress towards portfolio indicators and lessons learned','I'],['10:00','Long Term Vision for MADIO','I'],['10:30','Coffee break'],['11:00','Impacts of SD1 projects on ecosystem services','I'],['11:45','Communicating about EbA','I'],['12:30','Lunch break'],
+  ['14:00','Gender and EbA: five years of CEPF experience','I'],['15:30','Networking space & coffee break'],['16:20','Feedback from networking space','I'],['16:30','Shared perspectives from the RIT','I'],['17:10','Closing of Day 2: message from the Team Leader','I']],
+ [['08:30','Mainstreaming EbA into development policies, programmes and investments','I'],['09:30','Sustainable financing solutions for EbA and biodiversity','I'],['10:30','Networking space & coffee break'],['11:20','Feedback from networking space','I'],['11:30','Lessons learnt and perspectives on capacity building','I'],['13:00','Lunch break'],
+  ['14:30','Co-creation and co-funding with the private sector and NGOs','I'],['16:00','Next steps for CEPF & MADIO','I'],['16:45','Evaluation of the 3-day session','I'],['17:00','Conclusion and outlook','I'],['17:30','Free networking'],['18:30','Closing speeches and cocktail reception']],
+];
+
+/* ---------- state ---------- */
+const S={room:'ilang',fmt:{ilang:'plen',jaca:'theat',orch:'in'},tab:'client',day:0,people:false,walls:true,view:'over',last:{},tour:-1};
+const fmtOf=rid=>CFG[rid].find(f=>f.id===S.fmt[rid]);
+const $=id=>document.getElementById(id);
+const app=$('app');
+
+/* ---------- panel ---------- */
+const nf=n=>n.toLocaleString(LANG==='fr'?'fr-FR':'en-GB');
+function renderStatic(){
+ document.documentElement.lang=LANG;
+ document.querySelectorAll('[data-i]').forEach(el=>{const v=t(el.dataset.i);if(typeof v==='string')el.textContent=v});
+ $('lg-fr').setAttribute('aria-pressed',LANG==='fr');$('lg-en').setAttribute('aria-pressed',LANG==='en');
+ $('hint').textContent=t(S.view==='walk'?'hint_walk':'hint_orbit');
+}
+function renderPanel(){
+ const R=ROOMS[S.room],F=fmtOf(S.room);
+ $('rooms').innerHTML=Object.values(ROOMS).map(r=>`<button data-room="${r.id}" aria-pressed="${r.id===S.room}"><b>${r.name}</b><span>${t(r.fl)}</span><span>${nf(r.area)} m²</span></button>`).join('');
+ const mx=Math.max(...CFG[S.room].map(f=>f.p));
+ $('fm-h').textContent=`${t('formats')} · ${R.name}`;
+ $('fmts').innerHTML=CFG[S.room].map(f=>`<button class="fm" data-fmt="${f.id}" aria-pressed="${f.id===F.id}"><span><span class="nm">${L2(f.n)}</span><br><span class="st">${t(f.st)}</span></span><span class="num">${f.p}</span><span class="bar"><i style="width:${Math.round(f.p/mx*100)}%"></i></span></button>`).join('');
+ $('t-people').checked=S.people||!!F.ppl;$('t-people').disabled=!!F.ppl;
+ ['client','part','log'].forEach(k=>$('tb-'+(k)).setAttribute('aria-selected',S.tab===k));
+ const unit=F.unit==='exh'?t('exh'):t('pers');
+ let h='';
+ if(S.tab==='client'){
+  h=`<p><span class="chip ${F.st}">${t(F.st)}</span></p><h3 style="font-size:24px;margin-top:8px">${R.name} · ${L2(F.n)}</h3>
+  <div class="key"><div class="hi"><b>${F.p}</b>${unit}</div><div><b>${F.tb||'–'}</b>${t('tables')}</div><div><b>${nf(R.area)}</b>m²</div></div>
+  <p>${L2(F.d)}</p>
+  <h2>${t('real_h')}</h2>${REAL[R.id].rows.map(([k,a,b])=>{const m=Math.max(a,b);return`<div class="cmp"><span>${t(k)}</span><div><i style="width:${a/m*100}%"></i><b>${a}</b><small>${t('lbl_plan')}</small></div><div class="h"><i style="width:${b/m*100}%"></i><b>${b}</b><small>${t('lbl_hotel')}</small></div></div>`}).join('')}
+  <p>${t('real_'+R.id)}</p><p class="src" style="margin-top:4px">${t('real_src')}</p>`;
+ }else if(S.tab==='part'){
+  const it=F.cabOut?'i_out':F.cabCorner?'i_corner':'i_back';
+  h=`<h2>${t('where')}</h2><p>${t('w_'+R.id)}</p><h2>${t('interp')}</h2><p>${t(it)}</p><h2>${t('hotel_h')}</h2><p>${t('hotel_p')}</p>
+  <h2>${t('prog')}</h2><div id="days">${t('days').map((d,i)=>`<button data-day="${i}" aria-pressed="${i===S.day}">${d}</button>`).join('')}</div>
+  ${PROG[S.day].map(([tm,ti,rm])=>{
+   if(Array.isArray(ti))return`<div class="sl"><time>${tm}</time><div class="ps">${ti.map((x,k)=>{const rr=k?'jaca':'ilang';return`<button class="go${rr===S.room?' on':''}" data-go="${rr}"><span>${x}</span><em>${ROOMS[rr].name}</em></button>`}).join('')}</div></div>`;
+   if(rm)return`<div class="sl"><time>${tm}</time><button class="go${S.room==='ilang'?' on':''}" data-go="ilang"><span>${ti}</span><em>Ylang-Ylang</em></button></div>`;
+   return`<div class="sl br"><time>${tm}</time><span>${ti}</span></div>`}).join('')}
+  <p class="src" style="margin-top:10px">${t('prog_note')}</p>`;
+ }else{
+  const L=F.lay,ok=F.got.p===F.p&&F.got.tb===F.tb;
+  const c=[];if(L.table.length)c.push([L.table.length,t('rect')]);if(L.r18.length)c.push([L.r18.length,t('rt18')]);if(L.r12.length)c.push([L.r12.length,t('rt12')]);c.push([L.chair.length,t('chairs')],[L.cabin.length,t('cabins')]);
+  if(L.kak.length)c.push([L.kak.length,t('kaks')]);if(L.stack.length)c.push([L.stack.length*10,t('stacks')]);
+  const lt=S.last[S.room];
+  h=`<h2>${t('count')} · ${L2(F.n)}</h2><div class="cnt">${c.map(([n,l])=>`<div><b>${n}</b>${l}</div>`).join('')}</div>
+  <p style="font-size:14px;color:var(--mute)">${ok?`✓ ${F.p} ${unit} · ${F.tb} ${t('tables')} — ${t('ok')}`:`⚠ ${F.got.p} / ${F.p}`}</p>
+  <h2>${t('change')}</h2><p>${lt?t('mv')(L2(lt[0].n),L2(lt[1].n),...lt.slice(2)):t('change_none')}</p>
+  <h2>${t('stock')}</h2><p>${t('stockTxt')}</p>
+  <h2>${t('works_h')}</h2><p>${t('works_p')}</p>
+  <h2>${t('novo_h')}</h2><p>${t('novo_p')}</p>
+  <h2>${t('survey_h')}</h2><ul class="ck">${t('survey').map(x=>`<li>${x}</li>`).join('')}</ul>
+  <h2>${t('confirm')}</h2><ul class="ck">${t('conf').map(x=>`<li>${x}</li>`).join('')}</ul>`;
+ }
+ $('tab').innerHTML=h;
+}
+function renderAll(){renderStatic();renderPanel();updLabels(true)}
+
+/* ---------- 3D ---------- */
+const TH=window.THREE;
+let renderer,scene,camera,controls,RG={},labelEls=[],anims=[],fly=null,walk={yaw:0,pitch:-0.06,keys:{}},clockPrev=0;
+const COL={table:0xa9cde8,leg:0x6d747b,chair:0x2f6db5,chairLeg:0x30363c,cabin:0x7b4fa0,glass:0x231a33,brick:0xb0472e,kak:0xe5532a,kakBase:0x444a50,exh:0xf08a24,fix:0x2f6db5,rot:0x3a9a4a,neutral:0x9aa2aa,white:0xffffff};
+const DARK=()=>{const d=document.documentElement.dataset.theme;return d?d==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+
+function part(geo,color,x=0,y=0,z=0){const g=geo.index?geo.toNonIndexed():geo;g.translate(x,y,z);const n=g.attributes.position.count,c=new TH.Color(color),a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b}g.setAttribute('color',new TH.BufferAttribute(a,3));return g}
+function merge(ps){let n=0;ps.forEach(g=>n+=g.attributes.position.count);const P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3);let o=0;for(const g of ps){P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);C.set(g.attributes.color.array,o*3);o+=g.attributes.position.count}const m=new TH.BufferGeometry();m.setAttribute('position',new TH.BufferAttribute(P,3));m.setAttribute('normal',new TH.BufferAttribute(N,3));m.setAttribute('color',new TH.BufferAttribute(C,3));return m}
+const B=(w,h,d)=>new TH.BoxGeometry(w,h,d);
+function geoms(){
+ const g={};
+ const legs=(w,d,h,c)=>[[-1,-1],[-1,1],[1,-1],[1,1]].map(([a,b])=>part(B(0.035,h,0.035),c,a*w,h/2,b*d));
+ g.table=merge([part(B(1.2,0.035,0.6),COL.table,0,0.73,0),...legs(0.56,0.26,0.71,COL.leg)]);
+ g.chair=merge([part(B(0.44,0.05,0.42),COL.chair,0,0.45,0),part(B(0.44,0.4,0.04),COL.chair,0,0.68,-0.2),...legs(0.19,0.18,0.43,COL.chairLeg)]);
+ const st=[...legs(0.19,0.18,0.43,COL.chairLeg)];for(let k=0;k<9;k++){st.push(part(B(0.44,0.045,0.42),COL.chair,0,0.45+k*0.1,0.02*k));st.push(part(B(0.44,0.4,0.035),COL.chair,0,0.68+k*0.1,-0.2+0.02*k))}
+ g.stack=merge(st);
+ g.r18=merge([part(new TH.CylinderGeometry(0.9,0.9,0.035,36),COL.table,0,0.735,0),part(new TH.CylinderGeometry(0.06,0.06,0.7,8),COL.leg,0,0.36,0),part(new TH.CylinderGeometry(0.4,0.4,0.03,16),COL.leg,0,0.015,0)]);
+ g.r12=merge([part(new TH.CylinderGeometry(0.6,0.6,0.035,32),COL.table,0,0.735,0),part(new TH.CylinderGeometry(0.05,0.05,0.7,8),COL.leg,0,0.36,0),part(new TH.CylinderGeometry(0.3,0.3,0.03,16),COL.leg,0,0.015,0)]);
+ g.cabin=merge([part(B(1.5,2.1,1.5),COL.cabin,0,1.05,0),part(B(1.2,0.5,0.03),COL.glass,0,1.4,0.76),part(B(1.52,0.06,1.52),0x5d3a7c,0,2.12,0)]);
+ g.stage=merge([part(B(5,0.3,2.4),COL.brick,0,0.15,0),part(B(0.5,1.05,0.4),0x7c2f1f,1.8,0.82,0.3)]);
+ g.kak=merge([part(B(0.85,0.05,0.28),COL.kakBase,0,0.025,0),part(B(0.8,2.0,0.02),COL.kak,0,1.06,0)]);
+ const pw=COL.white;
+ g.seat=merge([part(new TH.CylinderGeometry(0.15,0.18,0.55,10),pw,0,0.76,-0.06),part(new TH.SphereGeometry(0.11,12,8),pw,0,1.17,-0.04),part(B(0.34,0.13,0.42),pw,0,0.54,0.12),part(B(0.3,0.45,0.12),pw,0,0.25,0.3)]);
+ g.standP=merge([part(B(0.3,0.82,0.18),pw,0,0.41,0),part(new TH.CylinderGeometry(0.16,0.19,0.62,10),pw,0,1.13,0),part(new TH.SphereGeometry(0.115,12,8),pw,0,1.57,0)]);
+ return g;
+}
+function trapPts(R,m=0){return[[-R.w0/2-m,0-m],[R.w0/2+m,0-m],[R.w1/2+m,R.L+m],[-R.w1/2-m,R.L+m]]}
+function shapeOf(pts){const s=new TH.Shape();pts.forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z));s.closePath();return s}
+
+let MAT={},STAIRS=null;
+function buildScene(){
+ const G=geoms();
+ MAT.std=new TH.MeshStandardMaterial({vertexColors:true,roughness:0.82,metalness:0});MAT.ppl=MAT.std.clone();
+ MAT.floor=new TH.MeshStandardMaterial({color:0xf4f5f6,roughness:0.95});
+ MAT.slab=new TH.MeshStandardMaterial({color:0xc9ced3,roughness:1});
+ MAT.wall=new TH.MeshStandardMaterial({color:0xffffff,roughness:0.9,transparent:true,opacity:0.32,depthWrite:false,side:TH.DoubleSide});
+ MAT.edge=new TH.LineBasicMaterial({color:0x101418});
+ MAT.yel=new TH.MeshBasicMaterial({color:0xffd84a});
+ MAT.ground=new TH.MeshStandardMaterial({color:0xd6dade,roughness:1});
+ MAT.ante=new TH.MeshStandardMaterial({color:0xe9ebee,roughness:0.95});
+ MAT.isl=new TH.MeshStandardMaterial({color:0x9a7b5f,roughness:0.7});
+ MAT.pillar=new TH.MeshStandardMaterial({color:0x8b949c,roughness:1});
+ const ground=new TH.Mesh(new TH.PlaneGeometry(600,600),MAT.ground);ground.rotation.x=-PI/2;ground.position.set(6,-0.02,10);ground.receiveShadow=true;scene.add(ground);
+ // building footprints on ground
+ const fp=(x0,z0,x1,z1)=>{const pts=[[x0,0.01,z0],[x1,0.01,z0],[x1,0.01,z1],[x0,0.01,z1],[x0,0.01,z0]].map(p=>new TH.Vector3(...p));scene.add(new TH.Line(new TH.BufferGeometry().setFromPoints(pts),MAT.edge))};
+ fp(-7.5,-1.5,7.5,29.5);fp(13,3.5,23,17.5);
+ for(const rid in ROOMS){
+  const R=ROOMS[rid],g=new TH.Group();g.position.set(...R.pos);scene.add(g);
+  const shp=shapeOf(trapPts(R));
+  const floor=new TH.Mesh(new TH.ShapeGeometry(shp),MAT.floor);floor.rotation.x=-PI/2;floor.receiveShadow=true;floor.userData.room=rid;g.add(floor);
+  const slab=new TH.Mesh(new TH.ExtrudeGeometry(shapeOf(trapPts(R,0.15)),{depth:0.25,bevelEnabled:false}),MAT.slab);slab.rotation.x=-PI/2;slab.position.y=-0.26;slab.userData.room=rid;slab.receiveShadow=true;slab.castShadow=true;g.add(slab);
+  // highlight ring
+  const ring=new TH.Shape();trapPts(R,0.45).forEach(([x,z],i)=>i?ring.lineTo(x,-z):ring.moveTo(x,-z));ring.holes.push(shapeOf(trapPts(R,0.17)));
+  const rm=new TH.Mesh(new TH.ShapeGeometry(ring),MAT.yel);rm.rotation.x=-PI/2;rm.position.y=0.005;rm.visible=false;g.add(rm);
+  // walls
+  const walls=new TH.Group(),P=trapPts(R);
+  const seg=(a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);const w=new TH.Mesh(B(len+0.12,2.8,0.12),MAT.wall);w.position.set((a[0]+b[0])/2,1.4,(a[1]+b[1])/2);w.rotation.y=Math.atan2(-dz,dx);walls.add(w)};
+  for(let i=0;i<4;i++){const[a,b]=[P[i],P[(i+1)%4]];
+   if(R.ante&&i===2){seg(a,[4.4,R.L]);seg([2.8,R.L],b)}else seg(a,b)}
+  const loop=pts=>{for(const y of[0.002,2.8])walls.add(new TH.LineLoop(new TH.BufferGeometry().setFromPoints(pts.map(([x,z])=>new TH.Vector3(x,y,z))),MAT.edge))};
+  loop(P);
+  if(R.ante){const A=[[-R.w1/2,R.L],[R.w1/2,R.L],[R.ante.w1/2,R.ante.L],[-R.ante.w1/2,R.ante.L]],wa=z=>R.w1+(R.ante.w1-R.w1)*(z-R.L)/(R.ante.L-R.L);
+   const af=new TH.Mesh(new TH.ShapeGeometry(shapeOf(A)),MAT.ante);af.rotation.x=-PI/2;af.position.y=0.001;af.receiveShadow=true;af.userData.room=rid;g.add(af);
+   const as=new TH.Mesh(new TH.ExtrudeGeometry(shapeOf([[-R.w1/2-0.15,R.L],[R.w1/2+0.15,R.L],[R.ante.w1/2+0.15,R.ante.L+0.15],[-R.ante.w1/2-0.15,R.ante.L+0.15]]),{depth:0.25,bevelEnabled:false}),MAT.slab);as.rotation.x=-PI/2;as.position.y=-0.26;as.castShadow=true;as.receiveShadow=true;g.add(as);
+   seg(A[1],A[2]);seg(A[2],[4.4,R.ante.L]);seg([2.6,R.ante.L],A[3]);seg(A[3],A[0]);loop(A);
+   /* inner walls from the plan */
+   const W2=(a,b)=>seg(dp(...a),dp(...b));
+   W2([291,214],[515,214]);W2([515,113],[515,214]);W2([374,214],[374,379]);W2([291,379],[374,379]);
+   W2([598,122],[598,379]);W2([598,254],[683,254]);W2([598,379],[683,379]);
+   /* island outline from the plan */
+   const ip=[[374,337],[487,337],[487,285],[515,285],[515,379],[374,379]].map(q=>dp(...q));
+   const isl=new TH.Mesh(new TH.ExtrudeGeometry(shapeOf(ip),{depth:0.9,bevelEnabled:false}),MAT.isl);isl.rotation.x=-PI/2;isl.castShadow=true;isl.receiveShadow=true;g.add(isl);
+   R.floorAnte=af}
+  g.add(walls);
+  // screen
+  const scr=new TH.Mesh(new TH.PlaneGeometry(3.2,1.8),new TH.MeshStandardMaterial({color:COL.brick,roughness:0.6}));scr.position.set(0,1.75,0.08);g.add(scr);
+  const scr2=new TH.Mesh(new TH.PlaneGeometry(2.9,1.5),new TH.MeshBasicMaterial({color:0xf4efe9}));scr2.position.set(0,1.75,0.09);g.add(scr2);
+  // pillars under elevated rooms
+  if(rid==='jaca')for(const[x,z]of[[-4.4,-0.05],[4.4,-0.05],[5.8,27.85],[-5.8,27.85]]){const p=new TH.Mesh(new TH.CylinderGeometry(0.12,0.12,R.pos[1],8),MAT.pillar);p.position.set(x,-R.pos[1]/2-0.26,z);p.castShadow=true;g.add(p)}
+  // instanced sets
+  const inst={};
+  const caps={};for(const f of CFG[rid])for(const ty of TYPES)caps[ty]=Math.max(caps[ty]||0,f.lay[ty].length);
+  caps.seat=caps.chair;
+  const geoFor={r18:G.r18,r12:G.r12,table:G.table,chair:G.chair,stage:G.stage,cabin:G.cabin,stack:G.stack,kak:G.kak,stand:G.standP,seat:G.seat};
+  for(const ty of[...TYPES,'seat']){const cap=caps[ty]*2+2;const m=new TH.InstancedMesh(geoFor[ty],ty==='seat'||ty==='stand'?MAT.ppl:MAT.std,cap);m.castShadow=true;m.receiveShadow=true;m.count=0;m.frustumCulled=false;
+   if(ty==='seat'||ty==='stand'){for(let i=0;i<cap;i++)m.setColorAt(i,new TH.Color(COL.neutral))}
+   g.add(m);inst[ty]=m}
+  RG[rid]={R,g,inst,walls,ring:rm,floor,cur:{},peopleK:0,anim:null};
+ }
+ // vertical circulation (position unknown) and guides showing Ylang-Ylang sits right above Jacaranda
+ const core=new TH.Group();
+ const gd=[];const y0=ROOMS.jaca.pos[1]+2.8,y1=ROOMS.ilang.pos[1];
+ const J=ROOMS.jaca;for(const[x,z]of[[-4.325,0],[4.325,0],[-5.725,27.78],[5.725,27.78]])gd.push(new TH.Vector3(J.pos[0]+x,y0,J.pos[2]+z),new TH.Vector3(J.pos[0]+x,y1,J.pos[2]+z));
+ const gl=new TH.LineSegments(new TH.BufferGeometry().setFromPoints(gd),new TH.LineDashedMaterial({color:0x55606b,dashSize:0.5,gapSize:0.35}));gl.computeLineDistances();core.add(gl);
+ scene.add(core);STAIRS=core;
+}
+
+function applyTheme(){
+ if(!scene)return;const d=DARK();
+ scene.background=new TH.Color(d?0x0c1014:0xe4e7ea);
+ MAT.ground.color.set(d?0x161c22:0xd6dade);MAT.ante.color.set(d?0x3c4650:0xe9ebee);MAT.floor.color.set(d?0x4a5662:0xf7f8f9);MAT.slab.color.set(d?0x5a6671:0xc4cad0);
+ MAT.wall.color.set(d?0x9fb0c0:0xffffff);MAT.edge.color.set(d?0xb8c4cf:0x101418);MAT.pillar.color.set(d?0x4a545e:0x8b949c);
+}
+
+/* layout transitions */
+const dummy=()=>new TH.Object3D();const DM={};
+function setInst(m,i,x,y,z,r,s){const o=DM.o||(DM.o=dummy());o.position.set(x,y,z);o.rotation.set(0,r,0);o.scale.setScalar(Math.max(s,1e-4));o.updateMatrix();m.setMatrixAt(i,o.matrix)}
+function matchLists(A,Bn){
+ const pairs=[];for(let i=0;i<Bn.length;i++)for(let j=0;j<A.length;j++){const dx=Bn[i].x-A[j].x,dz=Bn[i].z-A[j].z;pairs.push([dx*dx+dz*dz,i,j])}
+ pairs.sort((a,b)=>a[0]-b[0]);const ub=new Array(Bn.length).fill(-1),ua=new Array(A.length).fill(false);
+ for(const[,i,j]of pairs){if(ub[i]<0&&!ua[j]){ub[i]=j;ua[j]=true}}
+ const items=[];let moved=0;
+ Bn.forEach((b,i)=>{if(ub[i]>=0){const a=A[ub[i]];const d=Math.hypot(a.x-b.x,a.z-b.z)+Math.abs(a.r-b.r);if(d>0.05)moved++;items.push({a,b,sa:1,sb:1})}else items.push({a:b,b,sa:0,sb:1})});
+ A.forEach((a,j)=>{if(!ua[j])items.push({a,b:a,sa:1,sb:0})});
+ return{items,moved,added:Bn.filter((_,i)=>ub[i]<0).length,removed:A.filter((_,j)=>!ua[j]).length};
+}
+const lerpA=(a,b,k)=>{let d=b-a;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;return a+d*k};
+const ease=k=>k<0.5?2*k*k:1-(-2*k+2)**2/2;
+function setLayout(rid,instant){
+ const X=RG[rid],F=fmtOf(rid),prevF=X.fid?CFG[rid].find(f=>f.id===X.fid):null;
+ const anim={t:instant?1:0,dur:1.6,sets:{}};
+ for(const ty of TYPES){const res=matchLists(X.cur[ty]||[],F.lay[ty]);anim.sets[ty]=res.items;
+  if(ty==='table'&&prevF&&prevF.id!==F.id){const ch=matchLists(X.cur.chair||[],F.lay.chair);let m=0,ad=0,rm=0;for(const k of['table','r18','r12']){const q=matchLists(X.cur[k]||[],F.lay[k]);m+=q.moved;ad+=q.added;rm+=q.removed}S.last[rid]=[prevF,F,m,ad,rm,ch.added,ch.removed]}}
+ X.cur=Object.fromEntries(TYPES.map(ty=>[ty,F.lay[ty]]));X.fid=F.id;X.anim=anim;
+ X.peopleT=(S.people||F.ppl)?1:0;
+ // colours for seated people
+ const seat=X.inst.seat,stand=X.inst.stand,c=new TH.Color();
+ anim.sets.chair.forEach((it,i)=>{c.set(COL[it.b.c]||COL.neutral);seat.setColorAt(i,c)});seat.instanceColor.needsUpdate=true;
+ anim.sets.stand.forEach((it,i)=>{c.set(COL[it.b.c]||COL.neutral);stand.setColorAt(i,c)});stand.instanceColor.needsUpdate=true;
+ stepRoom(X,0);
+}
+function stepRoom(X,dt){
+ const A=X.anim;if(!A)return;
+ if(A.t<1)A.t=Math.min(1,A.t+dt/A.dur);
+ const pk=X.peopleT;X.peopleK+=(pk-X.peopleK)*Math.min(1,dt*6);if(dt===0)X.peopleK=pk;if(Math.abs(X.peopleK-pk)<0.01)X.peopleK=pk;
+ const k=ease(A.t),lift=Math.sin(PI*k);
+ for(const ty of TYPES){const m=X.inst[ty],L=A.sets[ty];m.count=L.length;
+  L.forEach((it,i)=>{const moving=it.sa&&it.sb&&(it.a.x!==it.b.x||it.a.z!==it.b.z);const s=it.sa+(it.sb-it.sa)*k;
+   setInst(m,i,it.a.x+(it.b.x-it.a.x)*k,moving?lift*0.35:0,it.a.z+(it.b.z-it.a.z)*k,lerpA(it.a.r,it.b.r,k),s)});
+  m.instanceMatrix.needsUpdate=true}
+ const seat=X.inst.seat,L=A.sets.chair;seat.count=X.peopleK>0.001?L.length:0;
+ if(seat.count){L.forEach((it,i)=>{const moving=it.sa&&it.sb&&(it.a.x!==it.b.x||it.a.z!==it.b.z);const s=(it.sa+(it.sb-it.sa)*k)*X.peopleK;
+  setInst(seat,i,it.a.x+(it.b.x-it.a.x)*k,moving?lift*0.35:0,it.a.z+(it.b.z-it.a.z)*k,lerpA(it.a.r,it.b.r,k),s)});seat.instanceMatrix.needsUpdate=true}
+ if(A.t>=1&&X.peopleK===pk&&dt>0)X.anim.done=true;
+}
+
+/* labels */
+const LB=[];
+function addLabel(key,rid,pos,cls,fn){const el=document.createElement('div');el.className='lb '+(cls||'');$('labels').appendChild(el);const o={key,rid,pos,el,fn};LB.push(o);return o}
+function buildLabels(){
+ for(const rid in ROOMS){const R=ROOMS[rid];
+  const o=addLabel('room',rid,[0,3.4,R.L/2],'room');o.el.addEventListener('click',()=>selectRoom(rid,true));
+  addLabel('stage',rid,[0,3.1,0.3],'');
+  addLabel('cab',rid,[0,2.7,R.L-0.8],'');
+  addLabel('stack',rid,[3,1.9,R.L-0.5],'');
+  addLabel('cabout',rid,[0,1.2,R.L+0.9],'note');
+  addLabel('fix',rid,[-2.2,1.5,2.7],'');
+  addLabel('rot',rid,[2.2,1.5,5.25],'');
+ }
+ addLabel('stacked',null,[-5.5,9.5,21],'note');
+ {const q=(xd,yd,y)=>{const[x,z]=dp(xd,yd);return[x,y,z]};
+ addLabel('ante','jaca',q(470,450,1.9),'');
+ addLabel('entree','jaca',q(296,450,2.5),'');
+ addLabel('porte','jaca',[3.6,2.5,ROOMS.jaca.L],'');}
+ addLabel('hotel',null,[0,0.3,-1.5],'hotel');
+}
+function labelText(o){const R=o.rid&&ROOMS[o.rid],F=o.rid&&fmtOf(o.rid);
+ switch(o.key){case'room':return`${R.name}<span>${t(R.fl)} · ${F.p} ${F.unit==='exh'?t('exh'):t('pers')}</span>`;
+  case'stage':return o.rid==='ilang'&&F.lay.stage.length?t('lbl_stage'):t('lbl_screen');
+  case'cab':return t('lbl_cab');case'stack':return t('lbl_stack');case'cabout':return t('lbl_cabout');case'core':return t('lbl_core');case'stacked':return t('lbl_stacked');case'ante':return t('lbl_ante');case'entree':return t('lbl_entree');case'porte':return t('lbl_porte');
+  case'hotel':return'ibis Antananarivo Ankorondrano';case'fix':return t('lbl_fix');case'rot':return t('lbl_rot')}}
+function labelOn(o){
+ if(o.key==='core'||o.key==='stacked')return S.view==='over';
+ if(['ante','entree','porte'].includes(o.key))return S.view!=='over'&&S.room==='jaca';
+ if(o.key==='room'||o.key==='hotel')return S.view==='over';
+ if(o.rid!==S.room||S.view==='over')return false;
+ const F=fmtOf(o.rid);
+ if(o.key==='cab'){const c=F.lay.cabin;if(!c.length)return false;o.pos=[(c[0].x+c[c.length-1].x)/2,2.7,c[0].z];return true}
+ if(o.key==='stack')return F.lay.stack.length>0;
+ if(o.key==='cabout')return!!F.cabOut;
+ if(o.key==='fix'||o.key==='rot'){if(F.id!=='speed'||S.view==='walk')return false;const c=F.lay.chair.find(q=>q.c===o.key);o.pos=[c.x+(o.key==='fix'?-2.5:2.5),1.5,c.z];return true}
+ return S.view!=='walk'||o.key==='stage';
+}
+function updLabels(text){
+ if(!camera)return;const w=renderer.domElement.clientWidth,h=renderer.domElement.clientHeight,v=new TH.Vector3();
+ for(const o of LB){const on=labelOn(o);if(!on){o.el.style.display='none';continue}
+  if(text||!o.el.innerHTML)o.el.innerHTML=labelText(o);
+  const base=o.rid?ROOMS[o.rid].pos:[0,0,0];v.set(base[0]+o.pos[0],base[1]+o.pos[1],base[2]+o.pos[2]).project(camera);
+  if(v.z>1||v.z<-1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.1){o.el.style.display='none';continue}
+  o.el.style.display='block';const hw=o.el.offsetWidth/2+6;o.el.style.left=Math.max(hw,Math.min(w-hw,(v.x+1)/2*w))+'px';o.el.style.top=((1-v.y)/2*h)+'px'}
+}
+
+/* camera */
+const OVER0={p:[44,24,-20],t:[6,7,12]};
+const overCam=()=>{const n=camera&&camera.aspect<1.2,a=n?Math.min(1.6,1.15/camera.aspect):1,t=n?[6,9.5,12]:OVER0.t;return{p:OVER0.p.map((v,i)=>t[i]+(v-OVER0.t[i])*a),t}};
+function roomCam(rid){const R=ROOMS[rid],P=R.pos,L=R.Lv||R.L,cx=P[0]+(R.cx||0),a=camera.aspect<1?1.35:1;return{p:[cx+(L*0.5+5)*a,P[1]+(7+L*0.75)*a,P[2]+L+(6+L*0.35)*a],t:[cx,P[1],P[2]+L*0.5]}}
+function flyTo(v,dur=1.2){fly={p0:camera.position.clone(),t0:controls.target.clone(),p1:new TH.Vector3(...v.p),t1:new TH.Vector3(...v.t),k:0,dur}}
+function setView(v,opts={}){
+ S.view=v;app.classList.toggle('walk',v==='walk');
+ ['over','room','walk'].forEach(k=>$('v-'+k).setAttribute('aria-pressed',S.view===k&&S.tour<0));
+ $('v-tour').setAttribute('aria-pressed',S.tour>=0);
+ $('hint').textContent=t(v==='walk'?'hint_walk':'hint_orbit');
+ for(const rid in RG){RG[rid].ring.visible=v==='over'&&rid===S.room;RG[rid].g.visible=v==='over'||rid===S.room}
+ if(STAIRS)STAIRS.visible=v==='over';
+ MAT.wall.opacity=v==='walk'?0.85:v==='room'?0.22:0.32;
+ controls.enabled=v!=='walk';
+ if(v==='over'&&!opts.cam)flyTo(overCam());
+ if(v==='room'&&!opts.cam)flyTo(roomCam(S.room));
+ if(v==='walk'){const R=ROOMS[S.room];walk.x=opts.x??0;walk.z=opts.z??R.L-2;walk.yaw=opts.yaw??0;walk.pitch=opts.pitch??-0.06;fly=null;
+  const P=R.pos;flyWalk={p0:camera.position.clone(),k:0}}
+ if(opts.cam)flyTo(opts.cam,opts.dur);
+ updLabels(true);
+}
+let flyWalk=null;
+function selectRoom(rid,go){S.room=rid;renderPanel();updLabels(true);if(go&&S.view!=='walk')setView('room');else if(S.view==='walk')setView('walk');else for(const r in RG)RG[r].ring.visible=S.view==='over'&&r===rid}
+function selectFmt(fid){S.fmt[S.room]=fid;setLayout(S.room);renderPanel();updLabels(true)}
+
+/* walk */
+function clampWalk(R){const cl=(v,a,b)=>Math.max(a,Math.min(b,v));const Lm=R.ante?R.ante.L:R.L;walk.z=cl(walk.z,0.5,Lm-0.5);
+ const w=R.ante&&walk.z>R.L?R.w1+(R.ante.w1-R.w1)*(walk.z-R.L)/(R.ante.L-R.L):W(R,walk.z);const h=w/2-0.4;walk.x=cl(walk.x,-h,h)}
+function stepWalk(dt){
+ const R=ROOMS[S.room],P=R.pos,K=walk.keys;
+ let f=(K.f?1:0)-(K.b?1:0),s=(K.r?1:0)-(K.l?1:0);
+ if(f||s){const sp=2.4*dt,sy=Math.sin(walk.yaw),cy=Math.cos(walk.yaw);walk.x+=(-sy*f+cy*s)*sp;walk.z+=(-cy*f-sy*s)*sp;clampWalk(R)}
+ const target=new TH.Vector3(P[0]+walk.x,P[1]+1.6,P[2]+walk.z);
+ if(flyWalk){flyWalk.k=Math.min(1,flyWalk.k+dt/1.2);camera.position.lerpVectors(flyWalk.p0,target,ease(flyWalk.k));if(flyWalk.k>=1)flyWalk=null}else camera.position.copy(target);
+ camera.rotation.set(walk.pitch,walk.yaw,0,'YXZ');
+}
+
+/* tour */
+const TOUR=[
+ {v:'over',tx:{fr:"ibis Antananarivo Ankorondrano, à tes mesures. Ylang-Ylang (2e étage) est au-dessus de Jacaranda et de son allée d'entrée, qui suit le mur des cabines (1er étage) : la vue les écarte pour montrer les deux niveaux. Orchidée est dans un autre bâtiment.",en:'ibis Antananarivo Ankorondrano, to your measurements. Ylang-Ylang (2nd floor) sits above Jacaranda and its entrance hall (1st floor): the view pulls them apart to show both levels. Orchidée is in another building.'}},
+ {r:'ilang',f:'plen',v:'room',tx:{fr:"Ylang-Ylang fait 25,73 m de long et s'élargit de 8,58 à 11,45 m. En plénière, les 160 chaises tiennent en 14 rangs, avec une allée centrale ; il reste environ 8 m libres au fond.",en:'Ylang-Ylang is 25.73 m long and widens from 8.58 to 11.45 m. As a plenary, the 160 chairs fit in 14 rows with a central aisle; about 8 m stay free at the back.'}},
+ {r:'ilang',f:'plen',v:'walk',w:{x:0,z:16.1,yaw:0,pitch:-0.05},tx:{fr:"Vue depuis le dernier des 14 rangs, à environ 15 m de l'écran.",en:'The view from the last of the 14 rows, about 15 m from the screen.'}},
+ {r:'ilang',f:'plen',v:'walk',w:{x:-3.5,z:19.0,yaw:-PI*0.86,pitch:-0.08},tx:{fr:"Au fond, deux cabines d'interprétation face à la scène. À vérifier : beaucoup de cabines mobiles font 1,6 × 1,6 m.",en:'At the back, two interpretation booths face the stage. To check: many mobile booths are 1.6 × 1.6 m.'}},
+ {r:'ilang',f:'r150',v:'room',tx:{fr:"L'atelier à 150 tient avec 15 tables rondes de Ø1,80 (10 places chacune), en gardant la scène et les cabines.",en:'The 150 workshop fits on 15 round tables Ø1.80 (10 seats each), keeping the stage and the booths.'}},
+ {r:'ilang',f:'r150',v:'walk',w:{x:0,z:12.9,yaw:0,pitch:-0.12},tx:{fr:"À hauteur d'yeux, au milieu de la salle : 1,55 m entre les bords de tables, soit environ 45 cm entre deux dossiers.",en:'At eye level in the middle of the room: 1.55 m between table edges, about 45 cm between chair backs.'}},
+ {r:'ilang',f:'rconf',v:'room',tx:{fr:"Version plus aérée : 19 tables (2 de Ø1,80 et 17 de Ø1,20), 156 places et 2 m entre les bords de tables.",en:'Roomier version: 19 tables (2 of Ø1.80 and 17 of Ø1.20), 156 seats and 2 m between table edges.'}},
+ {r:'jaca',f:'theat',v:'room',tx:{fr:"Un étage plus bas, sous Ylang-Ylang : Jacaranda (14,38 m de long, de 8,65 à environ 10,1 m de large), 146 places en théâtre pour les sessions parallèles…",en:'One floor down, under Ylang-Ylang: Jacaranda (14.38 m long, 8.65 to about 10.1 m wide), 146 theatre seats for the parallel sessions…'}},
+ {r:'jaca',f:'ronds',v:'room',tx:{fr:"…ou 60 places sur 6 tables rondes de Ø1,80, avec de la place pour circuler.",en:'…or 60 seats on 6 round tables Ø1.80, with room to move.'}},
+ {r:'jaca',f:'ronds',v:'walk',w:{x:3.5,z:27.3,yaw:0,pitch:-0.08},tx:{fr:"On entre par le bout de l'allée : le couloir mène tout droit à la porte de Jacaranda.",en:'You come in at the end of the hall: the corridor leads straight to Jacaranda’s door.'}},
+ {r:'orch',f:'in',v:'room',tx:{fr:"Orchidée (11,40 × 9,20 m), dans l'autre bâtiment : 108 places en théâtre avec les cabines au fond. L'objectif de 70 est largement dépassé.",en:'Orchidée (11.40 × 9.20 m), in the other building: 108 theatre seats with the booths at the back. Well above the 70 target.'}},
+ {v:'over',tx:{fr:"À confirmer avec l'IBIS : 10 ou 12 places par table de 1,80 m, le stock de tables rondes et rectangulaires, le côté des écrans, la position des portes, de l'escalier et de l'ascenseur, et la fin des travaux.",en:'To confirm with IBIS: 10 or 12 seats per 1.80 m table, the stock of round and rectangular tables, screen sides, the position of doors, stairs and lift, and the end of the works.'}},
+];
+function tourGo(i){
+ S.tour=i;app.classList.add('touring');const st=TOUR[i];
+ if(st.r){S.room=st.r;if(S.fmt[st.r]!==st.f){S.fmt[st.r]=st.f;setLayout(st.r)}}
+ renderPanel();
+ setView(st.v,st.w||{});
+ $('tour-n').textContent=`${t('step')} ${i+1} / ${TOUR.length}`;$('tour-t').textContent=L2(st.tx);
+ $('tour-p').disabled=i===0;$('tour-nx').textContent=i===TOUR.length-1?t('tour_end'):t('tour_next');
+}
+function tourEnd(){S.tour=-1;app.classList.remove('touring');setView(S.view==='walk'?'room':S.view)}
+
+/* loop */
+function tick(dt){
+ for(const rid in RG){const X=RG[rid];if(X.anim&&!X.anim.done)stepRoom(X,dt)}
+ if(S.view==='walk')stepWalk(dt);
+ else if(fly){fly.k=Math.min(1,fly.k+dt/fly.dur);const k=ease(fly.k);camera.position.lerpVectors(fly.p0,fly.p1,k);controls.target.lerpVectors(fly.t0,fly.t1,k);if(fly.k>=1)fly=null;controls.update()}
+ else controls.update();
+ renderer.render(scene,camera);updLabels(false);
+}
+function loop(ts){const dt=Math.min(0.05,(ts-(clockPrev||ts))/1000);clockPrev=ts;tick(dt);requestAnimationFrame(loop)}
+function resize(){const el=$('stage'),w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+
+function init3D(){
+ renderer=new TH.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=TH.PCFSoftShadowMap;
+ $('stage').insertBefore(renderer.domElement,$('labels'));
+ scene=new TH.Scene();camera=new TH.PerspectiveCamera(50,1,0.1,400);camera.position.set(...OVER0.p);
+ controls=new TH.OrbitControls(camera,renderer.domElement);controls.target.set(...OVER0.t);controls.enableDamping=true;controls.dampingFactor=0.08;controls.maxPolarAngle=PI*0.47;controls.minDistance=4;controls.maxDistance=120;
+ scene.add(new TH.HemisphereLight(0xffffff,0x9aa0a6,0.7));
+ const sun=new TH.DirectionalLight(0xffffff,0.85);sun.position.set(-22,40,-14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+ Object.assign(sun.shadow.camera,{left:-32,right:32,top:32,bottom:-32,near:1,far:120});sun.shadow.bias=-0.0006;sun.target.position.set(6,0,10);scene.add(sun,sun.target);
+ buildScene();applyTheme();buildLabels();
+ for(const rid in RG)setLayout(rid,true);
+ resize();new ResizeObserver(resize).observe($('stage'));
+ // picking
+ const ray=new TH.Raycaster(),mv=new TH.Vector2();let down=null;
+ const cv=renderer.domElement;
+ cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,yaw:walk.yaw,pitch:walk.pitch};if(S.view==='walk')cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{if(S.view==='walk'&&down){walk.yaw=down.yaw+(e.clientX-down.x)*0.005;walk.pitch=Math.max(-1.1,Math.min(1.1,down.pitch+(e.clientY-down.y)*0.004))}});
+ cv.addEventListener('pointerup',e=>{const d=down;down=null;if(!d||S.view==='walk')return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>6)return;
+  const r=cv.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,camera);
+  const hits=ray.intersectObjects(Object.values(RG).filter(X=>X.g.visible).flatMap(X=>X.R.floorAnte?[X.floor,X.R.floorAnte]:[X.floor]),false);if(hits[0])selectRoom(hits[0].object.userData.room,true)});
+ new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
+ $('msg').remove();
+ setView('over',{cam:overCam(),dur:0.01});
+ window.app={tick,setView,selectRoom,selectFmt,tourGo,S,camera,controls,RG,CFG};
+ requestAnimationFrame(loop);
+}
+
+/* ---------- events ---------- */
+$('lg-fr').onclick=()=>{LANG='fr';renderAll();if(S.tour>=0)tourGo(S.tour)};
+$('lg-en').onclick=()=>{LANG='en';renderAll();if(S.tour>=0)tourGo(S.tour)};
+$('v-over').onclick=()=>{if(S.tour>=0)tourEnd();setView('over')};
+$('v-room').onclick=()=>{if(S.tour>=0)tourEnd();setView('room')};
+$('v-walk').onclick=()=>{if(S.tour>=0)tourEnd();setView('walk')};
+$('v-tour').onclick=()=>tourGo(0);
+$('tour-nx').onclick=()=>S.tour<TOUR.length-1?tourGo(S.tour+1):tourEnd();
+$('tour-p').onclick=()=>S.tour>0&&tourGo(S.tour-1);
+$('tour-x').onclick=tourEnd;
+$('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.room){if(S.tour>=0)tourEnd();selectRoom(b.dataset.room,true)}
+ else if(b.dataset.fmt){selectFmt(b.dataset.fmt)}
+ else if(b.id&&b.id.startsWith('tb-')){S.tab=b.id.slice(3);renderPanel()}
+ else if(b.dataset.day){S.day=+b.dataset.day;renderPanel()}
+ else if(b.dataset.go){if(S.tour>=0)tourEnd();selectRoom(b.dataset.go,true)}
+});
+$('t-people').onchange=e=>{S.people=e.target.checked;for(const rid in RG){const X=RG[rid];X.peopleT=(S.people||fmtOf(rid).ppl)?1:0;if(X.anim)X.anim.done=false}};
+$('t-walls').onchange=e=>{S.walls=e.target.checked;for(const rid in RG)RG[rid].walls.visible=S.walls};
+const KM={ArrowUp:'f',KeyW:'f',KeyZ:'f',ArrowDown:'b',KeyS:'b',ArrowLeft:'l',KeyA:'l',KeyQ:'l',ArrowRight:'r',KeyD:'r'};
+addEventListener('keydown',e=>{if(S.view!=='walk'||!KM[e.code]||e.target.closest('#panel'))return;walk.keys[KM[e.code]]=1;e.preventDefault()});
+addEventListener('keyup',e=>{if(KM[e.code])walk.keys[KM[e.code]]=0});
+document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.mv;b.addEventListener('pointerdown',e=>{walk.keys[k]=1;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>walk.keys[k]=0))});
+
+renderStatic();renderPanel();
+try{if(!TH||!TH.OrbitControls)throw 0;init3D()}catch(err){console.error(err);const m=$('msg');if(m)m.textContent=t('fail')}
+}
+</script>
+</body>
+</html>
