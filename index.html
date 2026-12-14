@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Visite 3D salles IBIS</title>
-<meta name="claude:search" content="Interactive 3D virtual tour of three conference rooms laid out to scale for a three-day workshop. Visitors orbit the building, walk through each room at eye level, switch between seating layouts (plenary, round-table workshop, theatre, classroom) and watch tables move between them. A side panel gives capacities, the session programme by room and setup counts for the logistics team. Similar to an architect's walkthrough or a venue floor-plan viewer, in French and English.">
+<meta name="claude:search" content="Interactive 3D virtual tour of three conference rooms laid out to scale for a three-day workshop. Visitors orbit the building, walk through each room at eye level, switch between seating layouts (plenary, round-table workshop, theatre) and watch tables move between them. A side panel gives capacities, the session programme by room and setup counts for the logistics team. Similar to an architect's walkthrough or a venue floor-plan viewer, in French and English.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -176,7 +176,7 @@ real_src:"Maquette : tes mesures du 13 déc. Fiche hôtel : chiffres publiés pa
 real_ilang:"Tes mesures (25,73 m de long, de 8,58 à 11,45 m de large) donnent environ 258 m², bien plus que les 150 m² et 180 places qu'Accor annonce pour sa plus grande salle : la fiche publique semble dépassée. Les 150 en tables rondes tiennent, scène et cabines comprises.",
 real_jaca:"Tes mesures donnent 14,38 m de long et 8,65 m de large côté écran. D'après tes croquis, la salle s'élargit vers le mur de la porte, jusqu'à environ 10,1 m, soit environ 135 m² (largeur à mesurer). L'allée d'entrée fait 13,40 m de long derrière ce mur. Aucune salle de cette taille dans les fiches publiques.",
 real_orch:"Tes mesures (11,40 × 9,20 m, soit 105 m²) confirment à peu près les 110 m² des annuaires pour « Orchidées ».",
-r_area:'Surface (m²)',r_theat:'Théâtre',r_class:"Banc d'école",r_u:'En U',
+r_area:'Surface (m²)',r_theat:'Théâtre',
 hotel_h:"L'hôtel",
 hotel_p:"ibis Antananarivo Ankorondrano, Route des Hydrocarbures. Ascenseur et accès pour personnes à mobilité réduite signalés dans les fiches publiques. Les participants logés au Novotel Convention & Spa sont à environ 700 m.",
 works_h:'Travaux à l’hôtel',
@@ -210,15 +210,15 @@ i_back:"Deux cabines au fond de la salle, face à l'écran.",
 i_out:"Cabines dans une pièce ou un couloir voisin avec retour vidéo, ou interprétation portative sans cabine.",
 i_corner:"Deux cabines regroupées dans un coin du fond.",i_none:"Pas de cabine d'interprétation dans cette salle.",
 mv:(a,b,m,ad,rm,ca,cr)=>`${a} → ${b} : ${m} tables déplacées, ${ad} ajoutées, ${rm} retirées. Chaises : +${ca} / −${cr}.`,
-stockTxt:"Tables rondes : 15 de Ø1,80 pour l'atelier à 150 dans Ylang-Ylang, plus 6 si Jacaranda est aussi en tables rondes (21 au total). Version confort : 2 de Ø1,80 et 17 de Ø1,20. Tables rectangulaires de 1,2 × 0,6 m, à confirmer : seulement pour les versions banc d'école (82 à Ylang-Ylang, 32 à Jacaranda, 24 à Orchidée).",
-conf:["Places par table de 1,80 m : 10 comme prévu, ou 12 (courant pour ce diamètre). À 12, 13 tables suffisent pour 150.","Stock réel : au moins 15 tables de Ø1,80 (21 si Jacaranda est en tables rondes en même temps), et où les ranger pendant la plénière.","Tables rectangulaires de 1,2 × 0,6 m : il n'en faut que pour les versions banc d'école.","Côté de l'écran dans Jacaranda et Orchidée : la maquette le met sur le petit côté.","Allée d'entrée de Jacaranda : si 2,84 m est la largeur du couloir, la largeur réelle au mur de la porte, et où sont l'escalier et l'ascenseur.","Longueurs : Jacaranda (14,38 m) plus l'allée (13,40 m) font 27,78 m, soit 2 m de plus que Ylang-Ylang (25,73 m). Une cote est à revérifier, ou l'allée dépasse sous le bâtiment.","Dimensions réelles des cabines : beaucoup de modèles mobiles font 1,6 × 1,6 m, pas 1,5 m.","Portes, piliers et sorties de secours dans chaque salle.","Bâtiment d'Orchidée : les fiches publiques ne citent qu'un bâtiment."],
+stockTxt:"Tables rondes : 15 de Ø1,80 pour l'atelier à 150 dans Ylang-Ylang, plus 6 si Jacaranda est aussi en tables rondes (21 au total). Version confort : 2 de Ø1,80 et 17 de Ø1,20. Orchidée en tables rondes : 10 de Ø1,20. Aucune table rectangulaire n'est nécessaire.",
+conf:["Places par table de 1,80 m : 10 comme prévu, ou 12 (courant pour ce diamètre). À 12, 13 tables suffisent pour 150.","Stock réel : au moins 15 tables de Ø1,80 (21 si Jacaranda est en tables rondes en même temps), et où les ranger pendant la plénière.","Côté de l'écran dans Jacaranda et Orchidée : la maquette le met sur le petit côté.","Allée d'entrée de Jacaranda : si 2,84 m est la largeur du couloir, la largeur réelle au mur de la porte, et où sont l'escalier et l'ascenseur.","Longueurs : Jacaranda (14,38 m) plus l'allée (13,40 m) font 27,78 m, soit 2 m de plus que Ylang-Ylang (25,73 m). Une cote est à revérifier, ou l'allée dépasse sous le bâtiment.","Dimensions réelles des cabines : beaucoup de modèles mobiles font 1,6 × 1,6 m, pas 1,5 m.","Portes, piliers et sorties de secours dans chaque salle.","Bâtiment d'Orchidée : les fiches publiques ne citent qu'un bâtiment."],
 },
 en:{real_h:'The model vs published figures',lbl_plan:'Model',lbl_hotel:'Hotel sheet',
 real_src:'Model: your measurements of 13 Dec. Hotel sheet: figures published by Accor and event-venue directories, with no update date. Hotel capacities are standard maximums; the model keeps the booth strip and safety aisles.',
 real_ilang:'Your measurements (25.73 m long, 8.58 to 11.45 m wide) give about 258 m², far more than the 150 m² and 180 seats Accor states for its largest room: the public sheet looks out of date. The 150 at round tables fit, stage and booths included.',
 real_jaca:'Your measurements give 14.38 m long and 8.65 m wide at the screen end. From your sketches, the room widens towards the door wall, to about 10.1 m, about 135 m² (width to measure). The entrance hall is 13.40 m long behind that wall. No room of that size in the public sheets.',
 real_orch:'Your measurements (11.40 × 9.20 m, i.e. 105 m²) roughly confirm the 110 m² directories give for “Orchidées”.',
-r_area:'Area (m²)',r_theat:'Theatre',r_class:'Classroom',r_u:'U-shape',
+r_area:'Area (m²)',r_theat:'Theatre',
 hotel_h:'The hotel',
 hotel_p:'ibis Antananarivo Ankorondrano, Route des Hydrocarbures. Lift and step-free access are listed in public sheets. Participants staying at the Novotel Convention & Spa are about 700 m away.',
 works_h:'Works at the hotel',
@@ -252,8 +252,8 @@ i_back:'Two booths at the back of the room, facing the screen.',
 i_out:'Booths in a nearby room or corridor with a video feed, or portable interpretation without booths.',
 i_corner:'Two booths grouped in one back corner.',i_none:'No interpretation booth in this room.',
 mv:(a,b,m,ad,rm,ca,cr)=>`${a} → ${b}: ${m} tables moved, ${ad} added, ${rm} removed. Chairs: +${ca} / −${cr}.`,
-stockTxt:'Round tables: 15 of Ø1.80 for the 150 workshop in Ylang-Ylang, plus 6 if Jacaranda also runs round tables (21 in all). Roomy version: 2 of Ø1.80 and 17 of Ø1.20. 1.2 × 0.6 m rectangular tables, to confirm: only for the classroom versions (82 in Ylang-Ylang, 32 in Jacaranda, 24 in Orchidée).',
-conf:['Seats per 1.80 m table: 10 as planned, or 12 (usual for this size). At 12, 13 tables are enough for 150.','Actual stock: at least 15 Ø1.80 tables (21 if Jacaranda runs round tables at the same time), and where to store them during the plenary.','1.2 × 0.6 m rectangular tables: only needed for the classroom versions.','Screen side in Jacaranda and Orchidée: the model puts it on the short wall.','Jacaranda’s entrance hall: whether 2.84 m is the corridor width, the real width at the door wall, and where the stairs and lift are.','Lengths: Jacaranda (14.38 m) plus the hall (13.40 m) make 27.78 m, 2 m more than Ylang-Ylang (25.73 m). One measurement needs checking, or the hall extends further.','Real booth size: many mobile models are 1.6 × 1.6 m, not 1.5 m.','Doors, pillars and emergency exits in each room.','Orchidée’s building: public sheets mention only one building.'],
+stockTxt:'Round tables: 15 of Ø1.80 for the 150 workshop in Ylang-Ylang, plus 6 if Jacaranda also runs round tables (21 in all). Roomy version: 2 of Ø1.80 and 17 of Ø1.20. Orchidée with round tables: 10 of Ø1.20. No rectangular tables are needed.',
+conf:['Seats per 1.80 m table: 10 as planned, or 12 (usual for this size). At 12, 13 tables are enough for 150.','Actual stock: at least 15 Ø1.80 tables (21 if Jacaranda runs round tables at the same time), and where to store them during the plenary.','Screen side in Jacaranda and Orchidée: the model puts it on the short wall.','Jacaranda’s entrance hall: whether 2.84 m is the corridor width, the real width at the door wall, and where the stairs and lift are.','Lengths: Jacaranda (14.38 m) plus the hall (13.40 m) make 27.78 m, 2 m more than Ylang-Ylang (25.73 m). One measurement needs checking, or the hall extends further.','Real booth size: many mobile models are 1.6 × 1.6 m, not 1.5 m.','Doors, pillars and emergency exits in each room.','Orchidée’s building: public sheets mention only one building.'],
 }};
 let LANG='fr';
 const t=k=>TX[LANG][k];
@@ -288,10 +288,6 @@ function rowsT(R,z0,zmax,a,s,target){const ch=[];
  for(let z=z0;z+0.25<=zmax;z+=0.9){const n=Math.floor(((W(R,z-0.25)-2*s-a)/2)/0.5);
   for(let j=0;j<n;j++)for(const sd of[-1,1]){if(target&&ch.length>=target)return ch;ch.push({x:sd*(a/2+0.25+j*0.5),z,r:TOS})}}
  return ch}
-function ecole(R,z0,zmax,cab=true){const o={table:[],chair:[],cabin:cab?cabBack(R):[]};
- for(let z=z0;z+0.9<=zmax;z+=1.4){const n=Math.floor((W(R,z-0.3)/2-0.6-0.5)/1.2);
-  for(let k=0;k<n;k++)for(const sd of[-1,1]){const x=sd*(1.2+k*1.2);o.table.push({x,z,r:0});for(const d of[-0.3,0.3])o.chair.push({x:x+d,z:z+0.65,r:TOS})}}
- return o}
 /* Ylang-Ylang */
 function ilPlen(R){return{chair:rowsT(R,3.5,R.L-1.8,1.2,1.0,160),stage:[{x:0,z:1.2,r:0}],cabin:cabBack(R)}}
 const D=(fr,en)=>({fr,en});
@@ -300,18 +296,15 @@ const CFG={
   {id:'plen',n:D('Plénière','Plenary'),p:160,tb:0,st:'ret',b:ilPlen,d:D(`160 chaises en 14 rangs face à la scène, allée centrale de 1,20 m et allées latérales de 1 m. Dans cette disposition, la salle en tient jusqu'à 290 : les 160 laissent environ 8 m libres au fond, avant les cabines, pour l'accueil ou le café.`,`160 chairs in 14 rows facing the stage, 1.20 m central aisle and 1 m side aisles. Laid out this way the room holds up to 290: the 160 leave about 8 m free at the back, before the booths, for welcome or coffee.`)},
   {id:'r150',n:D('Atelier tables rondes · 150','Round-table workshop · 150'),p:150,tb:15,st:'ret',b:R=>rounds(RT.yl150,{stage:[{x:0,z:1.2,r:0}],cabin:cabBack(R)}),d:D(`15 tables rondes de Ø1,80 à 10 places, en gardant la scène et les deux cabines au fond. Espacement minimum courant : 1,55 m entre les bords de tables, soit environ 45 cm entre deux dossiers. Le chiffre annoncé par l'hôtel tient.`,`15 round tables Ø1.80 of 10 seats, keeping the stage and the two booths at the back. Usual minimum spacing: 1.55 m between table edges, about 45 cm between chair backs. The hotel's figure holds.`)},
   {id:'rconf',n:D('Atelier tables rondes · confort','Round-table workshop · roomy'),p:156,tb:19,st:'alt',b:R=>rounds(RT.ylconf,{stage:[{x:0,z:1.2,r:0}],cabin:cabBack(R)}),d:D(`19 tables (2 de Ø1,80 et 17 de Ø1,20) pour 156 places, avec 2 m entre les bords de tables : on circule mieux, mais il faut 17 petites tables.`,`19 tables (2 of Ø1.80 and 17 of Ø1.20) for 156 seats, with 2 m between table edges: easier to move around, but 17 small tables are needed.`)},
-  {id:'ecole',n:D("Banc d'école",'Classroom'),p:0,tb:0,st:'alt',b:R=>ecole(R,3.0,R.L-1.8),d:D(`Rangées de tables face à la scène de part et d'autre d'une allée de 1,20 m, 2 à 3 tables de chaque côté selon la largeur : 164 places, mais 82 tables rectangulaires.`,`Rows of tables facing the stage either side of a 1.20 m aisle, 2 to 3 tables per side depending on the width: 164 seats, but 82 rectangular tables.`)},
  ],
  jaca:[
   {id:'theat',n:D('Théâtre','Theatre'),p:0,tb:0,st:'ret',b:R=>({chair:rowsT(R,1.8,R.L-1.8,1.0,0.9),cabin:cabBack(R)}),d:D(`146 chaises en 12 rangs (12 à 14 par rang, la salle s'élargissant vers le fond), allée centrale de 1 m et allées latérales de 0,90 m, avec les deux cabines au fond.`,`146 chairs in 12 rows (12 to 14 per row as the room widens towards the back), 1 m central aisle and 0.90 m side aisles, with the two booths at the back.`)},
   {id:'ronds',n:D('Tables rondes Ø1,8','Round tables Ø1.8'),p:60,tb:6,st:'ret',b:R=>rounds(RT.ja60,{cabin:cabBack(R)}),d:D(`6 tables rondes de Ø1,80 à 10 places, cabines au fond, environ 2 m entre les bords de tables. Le format le plus confortable pour le travail en groupe.`,`6 round tables Ø1.80 of 10 seats, booths at the back, about 2 m between table edges. The roomiest layout for group work.`)},
   {id:'ronds12',n:D('Tables rondes Ø1,2','Round tables Ø1.2'),p:96,tb:12,st:'alt',b:R=>rounds(RT.ja96,{cabin:cabBack(R)}),d:D(`12 tables rondes de Ø1,20 à 8 places, au minimum courant de 1,55 m entre les bords de tables, cabines au fond.`,`12 round tables Ø1.20 of 8 seats at the usual minimum of 1.55 m between table edges, booths at the back.`)},
-  {id:'ecole',n:D("Banc d'école",'Classroom'),p:0,tb:0,st:'alt',b:R=>ecole(R,2.0,R.L-1.8),d:D(`7 rangées de 4 à 6 tables autour d'une allée de 1,20 m, cabines au fond : 64 places.`,`7 rows of 4 to 6 tables around a 1.20 m aisle, booths at the back: 64 seats.`)},
  ],
  orch:[
   {id:'theat',n:D('Théâtre','Theatre'),p:0,tb:0,st:'ret',noCab:1,b:R=>({chair:rowsT(R,1.6,R.L-0.6,1.0,0.9),cabin:[]}),d:D(`120 chaises en 10 rangs, allée centrale de 1 m et allées latérales de 0,90 m. Pas de cabine d'interprétation dans la salle.`,`120 chairs in 10 rows, 1 m central aisle and 0.90 m side aisles. No interpretation booth in the room.`)},
   {id:'ronds',n:D('Tables rondes Ø1,2','Round tables Ø1.2'),p:80,tb:10,st:'alt',noCab:1,b:R=>rounds(RT.or72,{cabin:[]}),d:D(`10 tables rondes de Ø1,20 à 8 places, 1,55 m entre les bords de tables. Adapté aux side meetings.`,`10 round tables Ø1.20 of 8 seats, 1.55 m between table edges. Suits side meetings.`)},
-  {id:'ecole',n:D("Banc d'école",'Classroom'),p:0,tb:0,st:'alt',noCab:1,b:R=>ecole(R,1.6,R.L-0.6,false),d:D(`6 rangées de 4 tables autour d'une allée de 1,20 m : 48 places.`,`6 rows of 4 tables around a 1.20 m aisle: 48 seats.`)},
  ],
 };
 const TYPES=['table','r18','r12','chair','stage','cabin','stack','kak','stand'];
@@ -321,9 +314,9 @@ for(const rid in CFG)for(const f of CFG[rid]){const lay=f.b(ROOMS[rid]);for(cons
 
 /* ---------- hotel-published figures (Accor + directories) ---------- */
 const REAL={
- ilang:{rows:[['r_area',258,150],['r_theat',290,180],['r_class',164,90],['r_round',150,140]]},
+ ilang:{rows:[['r_area',258,150],['r_theat',290,180],['r_round',150,140]]},
  jaca:{rows:[]},
- orch:{rows:[['r_area',105,110],['r_theat',120,100],['r_class',48,55]]},
+ orch:{rows:[['r_area',105,110],['r_theat',120,100]]},
 };
 /* ---------- programme (Agenda V3) ---------- */
 const PROG=[
