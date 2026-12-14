@@ -140,12 +140,6 @@ ul.ck li{margin:6px 0}
 .go em{flex:none;font-style:normal;font-weight:800;font-size:13px;white-space:nowrap}
 .go.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .src{margin-top:26px;font-size:13px;color:var(--mute)}
-.cmp{display:grid;gap:4px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
-.cmp>span{font-weight:700}
-.cmp div{display:grid;grid-template-columns:minmax(0,1fr) 44px 76px;align-items:center;gap:8px;position:relative}
-.cmp i{display:block;height:12px;background:var(--ink);border-radius:2px;grid-column:1;grid-row:1}
-.cmp .h i{background:var(--yel)}
-.cmp b{font-size:15px;text-align:right}.cmp small{font-size:13px;color:var(--mute)}
 </style>
 <aside id="panel">
   <div id="rooms" role="group" aria-label="Salles"></div>
@@ -156,8 +150,7 @@ ul.ck li{margin:6px 0}
     <label><input type="checkbox" id="t-walls" checked> <span data-i="t_walls">Murs</span></label>
   </div>
   <div id="tabs" role="tablist">
-    <button role="tab" id="tb-client" aria-selected="true" data-i="tab_client">Client</button>
-    <button role="tab" id="tb-part" aria-selected="false" data-i="tab_part">Participants</button>
+    <button role="tab" id="tb-part" aria-selected="true" data-i="tab_part">Participants</button>
     <button role="tab" id="tb-log" aria-selected="false" data-i="tab_log">Logistique</button>
   </div>
   <div id="tab" role="tabpanel"></div>
@@ -312,12 +305,6 @@ for(const rid in CFG)for(const f of CFG[rid]){const lay=f.b(ROOMS[rid]);for(cons
  f.got={p:f.unit==='exh'?lay.stand.length:lay.chair.length,tb:lay.table.length+lay.r18.length+lay.r12.length};
  if(!f.p){f.p=f.got.p;f.tb=f.got.tb}}
 
-/* ---------- hotel-published figures (Accor + directories) ---------- */
-const REAL={
- ilang:{rows:[['r_area',258,150],['r_theat',290,180],['r_round',150,140]]},
- jaca:{rows:[]},
- orch:{rows:[['r_area',105,110],['r_theat',120,100]]},
-};
 /* ---------- programme (Agenda V3) ---------- */
 const PROG=[
  [['08:00','Welcoming participants & registration'],['09:00','Opening speeches by CEPF and MEDD','I'],['09:30','Presentation of the CEPF programme','I'],['10:00','Logistics & housekeeping briefing · coffee break / press conference','I'],['10:30','Ecosystem-based Adaptation in the national context','I'],
@@ -331,7 +318,7 @@ const PROG=[
 ];
 
 /* ---------- state ---------- */
-const S={room:'ilang',fmt:{ilang:'plen',jaca:'theat',orch:'theat'},tab:'client',day:0,people:false,walls:true,view:'over',last:{},tour:-1};
+const S={room:'ilang',fmt:{ilang:'plen',jaca:'theat',orch:'theat'},tab:'part',day:0,people:false,walls:true,view:'over',last:{},tour:-1};
 const fmtOf=rid=>CFG[rid].find(f=>f.id===S.fmt[rid]);
 const $=id=>document.getElementById(id);
 const app=$('app');
@@ -351,16 +338,10 @@ function renderPanel(){
  $('fm-h').textContent=`${t('formats')} · ${R.name}`;
  $('fmts').innerHTML=CFG[S.room].map(f=>`<button class="fm" data-fmt="${f.id}" aria-pressed="${f.id===F.id}"><span><span class="nm">${L2(f.n)}</span><br><span class="st">${t(f.st)}</span></span><span class="num">${f.p}</span><span class="bar"><i style="width:${Math.round(f.p/mx*100)}%"></i></span></button>`).join('');
  $('t-people').checked=S.people||!!F.ppl;$('t-people').disabled=!!F.ppl;
- ['client','part','log'].forEach(k=>$('tb-'+(k)).setAttribute('aria-selected',S.tab===k));
+ ['part','log'].forEach(k=>$('tb-'+(k)).setAttribute('aria-selected',S.tab===k));
  const unit=F.unit==='exh'?t('exh'):t('pers');
  let h='';
- if(S.tab==='client'){
-  h=`<p><span class="chip ${F.st}">${t(F.st)}</span></p><h3 style="font-size:24px;margin-top:8px">${R.name} · ${L2(F.n)}</h3>
-  <div class="key"><div class="hi"><b>${F.p}</b>${unit}</div><div><b>${F.tb||'–'}</b>${t('tables')}</div><div><b>${nf(R.area)}</b>m²</div></div>
-  <p>${L2(F.d)}</p>
-  <h2>${t('real_h')}</h2>${REAL[R.id].rows.map(([k,a,b])=>{const m=Math.max(a,b);return`<div class="cmp"><span>${t(k)}</span><div><i style="width:${a/m*100}%"></i><b>${a}</b><small>${t('lbl_plan')}</small></div><div class="h"><i style="width:${b/m*100}%"></i><b>${b}</b><small>${t('lbl_hotel')}</small></div></div>`}).join('')}
-  <p>${t('real_'+R.id)}</p><p class="src" style="margin-top:4px">${t('real_src')}</p>`;
- }else if(S.tab==='part'){
+ if(S.tab==='part'){
   const it=F.noCab?'i_none':F.cabOut?'i_out':F.cabCorner?'i_corner':'i_back';
   h=`<h2>${t('where')}</h2><p>${t('w_'+R.id)}</p><h2>${t('interp')}</h2><p>${t(it)}</p><h2>${t('hotel_h')}</h2><p>${t('hotel_p')}</p>
   <h2>${t('prog')}</h2><div id="days">${t('days').map((d,i)=>`<button data-day="${i}" aria-pressed="${i===S.day}">${d}</button>`).join('')}</div>
