@@ -44,7 +44,7 @@ h1,h2,h3{line-height:1.05;margin:0;font-weight:800}
 #pad{position:absolute;right:12px;bottom:64px;display:none;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:4px}
 #pad button{border:1px solid var(--line);background:var(--bg);border-radius:8px;font-size:18px;font-weight:800;touch-action:none}
 #pad .u{grid-column:2;grid-row:1}#pad [data-mv=l]{grid-column:1;grid-row:2}#pad [data-mv=b]{grid-column:2;grid-row:2}#pad [data-mv=r]{grid-column:3;grid-row:2}
-#app.walk #pad{display:grid}
+#app.r3d #pad{display:grid}
 #tour{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:none;box-shadow:0 6px 24px rgb(0 0 0/.18)}
 #app.touring #tour{display:block}
 #tour small{font-size:13px;font-weight:700;color:var(--mute)}
@@ -54,7 +54,7 @@ h1,h2,h3{line-height:1.05;margin:0;font-weight:800}
 #tour button.nx{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #tour button{flex:none}#app.touring #hint{display:none}
 #app.touring #pad{display:none}
-@media (max-width:600px){#pad{bottom:124px}#app.walk #hint{display:none}}
+@media (max-width:600px){#pad{bottom:124px;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,42px)}#pad button{font-size:16px}#app.walk #hint{display:none}}
 @media (max-width:600px){#tour{padding:10px 12px;bottom:60px}#tour p{font-size:14px;margin:2px 0 8px}#tour button{min-height:40px;padding:0 10px}}
 #help{position:absolute;top:62px;right:12px;display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:999px;min-height:40px;padding:0 14px 0 5px;font-weight:700;font-size:14px}
 #help b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:15px}
@@ -103,7 +103,7 @@ h1,h2,h3{line-height:1.05;margin:0;font-weight:800}
     <button id="v-room" data-i="v_room">Salle</button>
     <button id="v-walk" data-i="v_walk">À pied</button>
     <button id="v-tour" data-i="v_tour">Visite guidée</button>
-    <span id="hint" data-i="hint_orbit">Glisser pour tourner · molette ou pincer pour zoomer · cliquer une salle</span>
+    <span id="hint">Glisser pour tourner · clic droit, deux doigts ou flèches pour se déplacer · molette ou pincer pour zoomer</span>
   </div>
   <div id="pad" aria-label="Déplacement">
     <button class="u" data-mv="f" aria-label="Avancer">▲</button>
@@ -206,7 +206,7 @@ survey:["Fait le 13 déc. : longueurs et largeurs des trois salles et de l'allé
 loading:'Chargement de la maquette 3D…',fail:"La maquette 3D n'a pas pu se charger (WebGL indisponible ou bibliothèque bloquée). Le panneau reste utilisable.",
 kicker:'Évaluation à cinq ans · CEPF · 19–21 janvier 2027',h1:'Visite des salles, Hôtel IBIS',
 v_over:'Ensemble',v_room:'Salle',v_walk:'À pied',v_tour:'Visite guidée',
-hint_orbit:'Glisser pour tourner · molette ou pincer pour zoomer · cliquer une salle',hint_walk:'Glisser pour regarder · flèches ou ZQSD / WASD pour marcher',
+hint_orbit:'Glisser pour tourner · clic droit, deux doigts ou flèches pour se déplacer · molette ou pincer pour zoomer',hint_orbit_t:'Un doigt : tourner · deux doigts : glisser et zoomer',hint_walk:'Glisser pour regarder · flèches ou ZQSD / WASD pour marcher',
 tour_end:'Terminer',tour_prev:'Précédent',tour_next:'Suivant',step:'Étape',
 formats:'Formats de la salle',t_people:'Montrer les participants',t_walls:'Murs',
 tab_client:'Client',tab_part:'Participants',tab_log:'Logistique',
@@ -223,14 +223,14 @@ lbl_fix:'Fixes',lbl_rot:'Tournants',
 days:['J1 · mar. 19','J2 · mer. 20','J3 · jeu. 21'],
 w_ilang:"2e étage du bâtiment principal, au-dessus de Jacaranda. Pas d'ascenseur dans ce bâtiment : on monte par l'escalier. Prévoir de l'aide pour le matériel et pour les personnes à mobilité réduite.",
 w_jaca:"1er étage, sous Ylang-Ylang, par l'escalier (pas d'ascenseur dans ce bâtiment). On entre par le bout de l'allée : le couloir mène tout droit à la porte de la salle, dans le mur des cabines.",
-w_orch:"Dans un autre bâtiment de l'hôtel. Orchidée sert de salle logistique à l'atelier et reste en réserve pour une activité à part.",spare_short:'Logistique · réserve',spare:'Réserve',spare_fmt:"Salle logistique de l'atelier, gardée en réserve : si une activité à part s'ajoute, elle peut prendre l'une de ces dispositions.",logi_h:'Salle logistique',logi_log:"Rien à installer pour les participants. Si une activité à part s'ajoute, choisir Théâtre (120 places) ou Tables rondes (80 places) pour voir le mobilier à prévoir.",i_net:"Les deux cabines restent au fond de la salle : on ne les monte et démonte pas d'un jour à l'autre.",stds:'stands',net_ppl:"Avec « Montrer les participants » : 30 exposants assis à leur stand et 120 visiteurs debout, soit 150 personnes. Il reste environ 1,3 m² libre par visiteur en moyenne, et 1,1 m² dans la salle elle-même : c'est dense, comme un cocktail bien rempli.",
+w_orch:"Dans un autre bâtiment de l'hôtel. Orchidée sert de salle logistique à l'atelier et reste en réserve pour une activité à part.",spare_short:'Logistique · réserve',spare:'Réserve',spare_fmt:"Salle logistique de l'atelier, gardée en réserve : si une activité à part s'ajoute, elle peut prendre l'une de ces dispositions.",logi_h:'Salle logistique',logi_log:"Rien à installer pour les participants. Si une activité à part s'ajoute, choisir Théâtre (120 places) ou Tables rondes (80 places) pour voir le mobilier à prévoir.",i_net:"Les deux cabines restent au fond de la salle : on ne les monte et démonte pas d'un jour à l'autre.",stds:'stands',net_ppl:"Avec « Montrer les participants » : 25 exposants assis à leur stand et 125 visiteurs debout, soit 150 personnes. Il reste environ 1,4 m² libre par visiteur en moyenne, et 1,1 m² dans la salle elle-même : c'est dense, comme un cocktail bien rempli.",
 
 i_back:"Deux cabines au fond de la salle, face à l'écran.",
 i_out:"Cabines dans une pièce ou un couloir voisin avec retour vidéo, ou interprétation portative sans cabine.",
 i_corner:"Deux cabines regroupées dans un coin du fond.",i_none:"Pas de cabine d'interprétation dans cette salle.",
 mv:(a,b,m,ad,rm,ca,cr)=>`${a} → ${b} : ${m} tables déplacées, ${ad} ajoutées, ${rm} retirées. Chaises : +${ca} / −${cr}.`,
-stockTxt:"Tables rondes : 15 de Ø1,80 pour l'atelier à 150 dans Ylang-Ylang, plus 6 si Jacaranda est aussi en tables rondes (21 au total). Version confort : 2 de Ø1,80 et 17 de Ø1,20. Orchidée, si elle sert à une activité à part en tables rondes : 10 de Ø1,20. Networking dans Jacaranda : 30 tables banc d'école, 30 chaises et 30 kakémonos (19 stands dans la salle, 6 dans l'allée, 5 dans la salle avant).",
-conf:["Places par table de 1,80 m : 10 comme prévu, ou 12 (courant pour ce diamètre). À 12, 13 tables suffisent pour 150.","Stock réel : au moins 15 tables de Ø1,80 (21 si Jacaranda est en tables rondes en même temps), et où les ranger pendant la plénière.","Côté de l'écran dans Jacaranda (et Orchidée si elle sert) : la maquette le met sur le petit côté.","Tables banc d'école pour le networking : dimensions réelles (la maquette prend 1,20 × 0,60 m) et nombre disponible pour 30 stands.","Kakémonos des stands : fournis par chaque exposant ou par l'organisation.","Sans ascenseur vers Ylang-Ylang et Jacaranda : comment monter le matériel lourd (cabines, sono) et accueillir les personnes à mobilité réduite.","Allée d'entrée de Jacaranda : si 2,84 m est la largeur du couloir, la largeur réelle au mur de la porte, et où arrive l'escalier.","Longueurs : Jacaranda (14,38 m) plus l'allée (13,40 m) font 27,78 m, soit 2 m de plus que Ylang-Ylang (25,73 m). Une cote est à revérifier, ou l'allée dépasse sous le bâtiment.","Dimensions réelles des cabines : beaucoup de modèles mobiles font 1,6 × 1,6 m, pas 1,5 m.","Portes, piliers et sorties de secours dans chaque salle.","Bâtiment d'Orchidée (salle logistique) : les fiches publiques ne citent qu'un bâtiment."],
+stockTxt:"Tables rondes : 15 de Ø1,80 pour l'atelier à 150 dans Ylang-Ylang, plus 6 si Jacaranda est aussi en tables rondes (21 au total). Version confort : 2 de Ø1,80 et 17 de Ø1,20. Orchidée, si elle sert à une activité à part en tables rondes : 10 de Ø1,20. Networking dans Jacaranda : 25 tables banc d'école, 25 chaises et 25 kakémonos (19 stands dans la salle, 6 dans l'allée).",
+conf:["Places par table de 1,80 m : 10 comme prévu, ou 12 (courant pour ce diamètre). À 12, 13 tables suffisent pour 150.","Stock réel : au moins 15 tables de Ø1,80 (21 si Jacaranda est en tables rondes en même temps), et où les ranger pendant la plénière.","Côté de l'écran dans Jacaranda (et Orchidée si elle sert) : la maquette le met sur le petit côté.","Tables banc d'école pour le networking : dimensions réelles (la maquette prend 1,20 × 0,60 m) et nombre disponible pour 25 stands.","Kakémonos des stands : fournis par chaque exposant ou par l'organisation.","Sans ascenseur vers Ylang-Ylang et Jacaranda : comment monter le matériel lourd (cabines, sono) et accueillir les personnes à mobilité réduite.","Allée d'entrée de Jacaranda : si 2,84 m est la largeur du couloir, la largeur réelle au mur de la porte, et où arrive l'escalier.","Longueurs : Jacaranda (14,38 m) plus l'allée (13,40 m) font 27,78 m, soit 2 m de plus que Ylang-Ylang (25,73 m). Une cote est à revérifier, ou l'allée dépasse sous le bâtiment.","Dimensions réelles des cabines : beaucoup de modèles mobiles font 1,6 × 1,6 m, pas 1,5 m.","Portes, piliers et sorties de secours dans chaque salle.","Bâtiment d'Orchidée (salle logistique) : les fiches publiques ne citent qu'un bâtiment."],
 },
 en:{real_h:'The model vs published figures',lbl_plan:'Model',lbl_hotel:'Hotel sheet',
 real_src:'Model: your measurements of 13 Dec. Hotel sheet: figures published by Accor and event-venue directories, with no update date. Hotel capacities are standard maximums; the model keeps the booth strip and safety aisles.',
@@ -249,7 +249,7 @@ survey:['Done on 13 Dec: lengths and widths of the three rooms and the entrance 
 loading:'Loading the 3D model…',fail:'The 3D model could not load (WebGL unavailable or library blocked). The panel still works.',
 kicker:'Five-Year Assessment · CEPF · 19–21 January 2027',h1:'Room tour, Hôtel IBIS',
 v_over:'Overview',v_room:'Room',v_walk:'Walk',v_tour:'Guided tour',
-hint_orbit:'Drag to orbit · scroll or pinch to zoom · click a room',hint_walk:'Drag to look around · arrow keys or WASD to walk',
+hint_orbit:'Drag to orbit · right-drag, two fingers or arrows to move · scroll or pinch to zoom',hint_orbit_t:'One finger: orbit · two fingers: move and zoom',hint_walk:'Drag to look around · arrow keys or WASD to walk',
 tour_end:'Finish',tour_prev:'Back',tour_next:'Next',step:'Step',
 formats:'Room layouts',t_people:'Show participants',t_walls:'Walls',
 tab_client:'Client',tab_part:'Participants',tab_log:'Logistics',
@@ -266,14 +266,14 @@ lbl_fix:'Fixed',lbl_rot:'Rotating',
 days:['D1 · Tue 19','D2 · Wed 20','D3 · Thu 21'],
 w_ilang:'2nd floor of the main building, above Jacaranda. No lift in this building: you go up the stairs. Plan help for equipment and for people with reduced mobility.',
 w_jaca:'1st floor, under Ylang-Ylang, up the stairs (no lift in this building). You come in at the end of the hall: the corridor leads straight to the room’s door, in the booth wall.',
-w_orch:'In another building of the hotel. Orchidée is the workshop’s logistics room and is kept spare for a separate activity.',spare_short:'Logistics · spare',spare:'Spare',spare_fmt:'The workshop’s logistics room, kept spare: if a separate activity comes up, it can take one of these layouts.',logi_h:'Logistics room',logi_log:'Nothing to set up for participants. If a separate activity comes up, pick Theatre (120 seats) or Round tables (80 seats) to see the furniture needed.',i_net:'The two booths stay at the back of the room: they are not set up and taken down every day.',stds:'stands',net_ppl:'With “Show participants”: 30 exhibitors seated at their stands and 120 visitors standing, 150 people in all. That leaves about 1.3 m² of free floor per visitor on average, and 1.1 m² in the room itself: dense, like a well-filled cocktail reception.',
+w_orch:'In another building of the hotel. Orchidée is the workshop’s logistics room and is kept spare for a separate activity.',spare_short:'Logistics · spare',spare:'Spare',spare_fmt:'The workshop’s logistics room, kept spare: if a separate activity comes up, it can take one of these layouts.',logi_h:'Logistics room',logi_log:'Nothing to set up for participants. If a separate activity comes up, pick Theatre (120 seats) or Round tables (80 seats) to see the furniture needed.',i_net:'The two booths stay at the back of the room: they are not set up and taken down every day.',stds:'stands',net_ppl:'With “Show participants”: 25 exhibitors seated at their stands and 125 visitors standing, 150 people in all. That leaves about 1.4 m² of free floor per visitor on average, and 1.1 m² in the room itself: dense, like a well-filled cocktail reception.',
 
 i_back:'Two booths at the back of the room, facing the screen.',
 i_out:'Booths in a nearby room or corridor with a video feed, or portable interpretation without booths.',
 i_corner:'Two booths grouped in one back corner.',i_none:'No interpretation booth in this room.',
 mv:(a,b,m,ad,rm,ca,cr)=>`${a} → ${b}: ${m} tables moved, ${ad} added, ${rm} removed. Chairs: +${ca} / −${cr}.`,
-stockTxt:'Round tables: 15 of Ø1.80 for the 150 workshop in Ylang-Ylang, plus 6 if Jacaranda also runs round tables (21 in all). Roomy version: 2 of Ø1.80 and 17 of Ø1.20. Orchidée, if used for a separate activity with round tables: 10 of Ø1.20. Networking in Jacaranda: 30 classroom tables, 30 chairs and 30 roll-up banners (19 stands in the room, 6 in the hall, 5 in the front room).',
-conf:['Seats per 1.80 m table: 10 as planned, or 12 (usual for this size). At 12, 13 tables are enough for 150.','Actual stock: at least 15 Ø1.80 tables (21 if Jacaranda runs round tables at the same time), and where to store them during the plenary.','Screen side in Jacaranda (and Orchidée if used): the model puts it on the short wall.','Classroom tables for networking: actual size (the model uses 1.20 × 0.60 m) and how many are available for 30 stands.','Stand roll-up banners: brought by each exhibitor or by the organisers.','No lift to Ylang-Ylang and Jacaranda: how to carry heavy equipment (booths, sound) up and welcome people with reduced mobility.','Jacaranda’s entrance hall: whether 2.84 m is the corridor width, the real width at the door wall, and where the stairs come in.','Lengths: Jacaranda (14.38 m) plus the hall (13.40 m) make 27.78 m, 2 m more than Ylang-Ylang (25.73 m). One measurement needs checking, or the hall extends further.','Real booth size: many mobile models are 1.6 × 1.6 m, not 1.5 m.','Doors, pillars and emergency exits in each room.','Orchidée’s building (logistics room): public sheets mention only one building.'],
+stockTxt:'Round tables: 15 of Ø1.80 for the 150 workshop in Ylang-Ylang, plus 6 if Jacaranda also runs round tables (21 in all). Roomy version: 2 of Ø1.80 and 17 of Ø1.20. Orchidée, if used for a separate activity with round tables: 10 of Ø1.20. Networking in Jacaranda: 25 classroom tables, 25 chairs and 25 roll-up banners (19 stands in the room, 6 in the hall).',
+conf:['Seats per 1.80 m table: 10 as planned, or 12 (usual for this size). At 12, 13 tables are enough for 150.','Actual stock: at least 15 Ø1.80 tables (21 if Jacaranda runs round tables at the same time), and where to store them during the plenary.','Screen side in Jacaranda (and Orchidée if used): the model puts it on the short wall.','Classroom tables for networking: actual size (the model uses 1.20 × 0.60 m) and how many are available for 25 stands.','Stand roll-up banners: brought by each exhibitor or by the organisers.','No lift to Ylang-Ylang and Jacaranda: how to carry heavy equipment (booths, sound) up and welcome people with reduced mobility.','Jacaranda’s entrance hall: whether 2.84 m is the corridor width, the real width at the door wall, and where the stairs come in.','Lengths: Jacaranda (14.38 m) plus the hall (13.40 m) make 27.78 m, 2 m more than Ylang-Ylang (25.73 m). One measurement needs checking, or the hall extends further.','Real booth size: many mobile models are 1.6 × 1.6 m, not 1.5 m.','Doors, pillars and emergency exits in each room.','Orchidée’s building (logistics room): public sheets mention only one building.'],
 }};
 let LANG='fr';
 const t=k=>TX[LANG][k];
@@ -315,17 +315,16 @@ function netStand(o,px,pz,nx,nz){const n=Math.hypot(nx,nz);nx/=n;nz/=n;const r=f
 function netWall(o,a,b,ts,inn){const tx=b[0]-a[0],tz=b[1]-a[1],l=Math.hypot(tx,tz),ux=tx/l,uz=tz/l;let nx=-uz,nz=ux;
  if((inn[0]-a[0])*nx+(inn[1]-a[1])*nz<0){nx=-nx;nz=-nz}
  for(const t of ts)netStand(o,a[0]+ux*t,a[1]+uz*t,nx,nz)}
-/* 30 stands: 19 in the room (5 in front of the screen), 6 in the entrance hall, 5 in the front room; booths stay; 30 exhibitors + 120 visitors */
+/* 25 stands: 19 in the room (5 in front of the screen), 6 in the entrance hall; front room left free; booths stay; 25 exhibitors + 125 visitors */
 function jaNet(R){const o={table:[],chair:[],kak:[],stand:[],cabin:cabBack(R)},h0=R.w0/2,h1=R.w1/2,h2=R.ante.w1/2,c=[0,7];
  netWall(o,[-h0,0],[h0,0],[1.125,2.725,4.325,5.925,7.525],c);
  const side=[2.6,4.4,6.2,8.0,9.8,11.6];netWall(o,[-h0,0],[-h1,R.L],side,c);netWall(o,[h0,0],[h1,R.L],side,c);
  netWall(o,[-h1,R.L],[h1,R.L],[0.95,2.65],c);
  netWall(o,[h1,R.L],[h2,R.ante.L],[1.5,3.4,5.3,7.2,9.1,11.0],[0,21]);
- netWall(o,dp(598,122),dp(598,379),[0.9,2.8,4.7],[-2,19]);
- netWall(o,dp(515,214),dp(374,214),[1.0,2.9],[0,22]);
  for(const z of[3.7,5.6,7.5,9.4,11.3])for(const x of[-1.5,0,1.5]){if((x===0&&z===7.5)||(x===1.5&&z===11.3))continue;
   for(let k=0;k<4;k++){const a=PI/4+k*PI/2;o.stand.push({x:x+0.45*Math.sin(a),z:z+0.45*Math.cos(a),r:face(-Math.sin(a),-Math.cos(a))})}}
  for(const z of[16.0,20.6,23.4,26.3])for(const d of[-0.3,0.3])o.stand.push({x:2.5,z:z+d,r:d<0?0:PI});
+ for(const[cx,cz,n]of[[-3.8,18.7,4],[-1.9,18.7,4],[-1.5,22.3,4],[-1.0,24.1,3]])for(let k=0;k<n;k++){const a=(n===4?PI/4:0)+k*2*PI/n;o.stand.push({x:cx+0.45*Math.sin(a),z:cz+0.45*Math.cos(a),r:face(-Math.sin(a),-Math.cos(a))})}
  return o}
 /* Ylang-Ylang */
 function ilPlen(R){return{chair:rowsT(R,3.5,R.L-1.8,1.2,1.0,160),stage:[{x:0,z:1.2,r:0}],cabin:cabBack(R)}}
@@ -339,7 +338,7 @@ const CFG={
  jaca:[
   {id:'theat',n:D('Théâtre','Theatre'),p:0,tb:0,st:'ret',b:R=>({chair:rowsT(R,1.8,R.L-1.8,1.0,0.9),cabin:cabBack(R)}),d:D(`146 chaises en 12 rangs (12 à 14 par rang, la salle s'élargissant vers le fond), allée centrale de 1 m et allées latérales de 0,90 m, avec les deux cabines au fond.`,`146 chairs in 12 rows (12 to 14 per row as the room widens towards the back), 1 m central aisle and 0.90 m side aisles, with the two booths at the back.`)},
   {id:'ronds',n:D('Tables rondes Ø1,8','Round tables Ø1.8'),p:60,tb:6,st:'ret',b:R=>rounds(RT.ja60,{cabin:cabBack(R)}),d:D(`6 tables rondes de Ø1,80 à 10 places, cabines au fond, environ 2 m entre les bords de tables. Le format le plus confortable pour le travail en groupe.`,`6 round tables Ø1.80 of 10 seats, booths at the back, about 2 m between table edges. The roomiest layout for group work.`)},
-  {id:'net',n:D('Networking · 30 stands','Networking · 30 stands'),p:0,tb:0,st:'ret',unit:'net',net:1,b:jaNet,d:D(`30 stands sur tables banc d'école : 19 dans la salle (dont 5 devant l'écran), 6 dans l'allée d'entrée et 5 dans la salle avant. Chaque stand : une table, une chaise et un kakémono. Les cabines restent au fond. 150 personnes : 30 exposants et 120 visiteurs.`,`30 stands on classroom tables: 19 in the room (5 of them in front of the screen), 6 in the entrance hall and 5 in the front room. Each stand: a table, a chair and a roll-up banner. The booths stay at the back. 150 people: 30 exhibitors and 120 visitors.`)},
+  {id:'net',n:D('Networking · 25 stands','Networking · 25 stands'),p:0,tb:0,st:'ret',unit:'net',net:1,b:jaNet,d:D(`25 stands sur tables banc d'école : 19 dans la salle (dont 5 devant l'écran) et 6 dans l'allée d'entrée. Chaque stand : une table, une chaise et un kakémono. La salle avant reste libre pour circuler. Les cabines restent au fond. 150 personnes : 25 exposants et 125 visiteurs.`,`25 stands on classroom tables: 19 in the room (5 of them in front of the screen) and 6 in the entrance hall. Each stand: a table, a chair and a roll-up banner. The front room stays free to move around. The booths stay at the back. 150 people: 25 exhibitors and 125 visitors.`)},
   {id:'ronds12',n:D('Tables rondes Ø1,2','Round tables Ø1.2'),p:96,tb:12,st:'alt',b:R=>rounds(RT.ja96,{cabin:cabBack(R)}),d:D(`12 tables rondes de Ø1,20 à 8 places, au minimum courant de 1,55 m entre les bords de tables, cabines au fond.`,`12 round tables Ø1.20 of 8 seats at the usual minimum of 1.55 m between table edges, booths at the back.`)},
  ],
  orch:[
@@ -377,7 +376,7 @@ function renderStatic(){
  document.documentElement.lang=LANG;
  document.querySelectorAll('[data-i]').forEach(el=>{const v=t(el.dataset.i);if(typeof v==='string')el.textContent=v});
  $('lg-fr').setAttribute('aria-pressed',LANG==='fr');$('lg-en').setAttribute('aria-pressed',LANG==='en');
- $('hint').textContent=t(S.view==='walk'?'hint_walk':'hint_orbit');
+ $('hint').textContent=t(hintKey(S.view));
 }
 const unitT=F=>F.unit==='exh'?t('exh'):F.unit==='std'?t('stds'):t('pers');
 function renderPanel(){
@@ -614,11 +613,12 @@ const OVER0={p:[44,24,-20],t:[6,7,12]};
 const overCam=()=>{const n=camera&&camera.aspect<1.2,a=n?Math.min(1.6,1.15/camera.aspect):1,t=n?[6,9.5,12]:OVER0.t;return{p:OVER0.p.map((v,i)=>t[i]+(v-OVER0.t[i])*a),t}};
 function roomCam(rid){const R=ROOMS[rid],P=R.pos,L=R.L,cx=P[0]+(R.cx||0),a=camera.aspect<1?1.5:1,Lb=R.ante?R.ante.L-R.L:0;return{p:[cx+L*0.12*a,P[1]+(6+L*0.7)*a,P[2]+L+(5+L*0.45)*a+Lb*0.35],t:[cx,P[1],P[2]+L*0.45]}}
 function flyTo(v,dur=1.2){fly={p0:camera.position.clone(),t0:controls.target.clone(),p1:new TH.Vector3(...v.p),t1:new TH.Vector3(...v.t),k:0,dur}}
+const hintKey=v=>v==='walk'?'hint_walk':matchMedia('(pointer: coarse)').matches?'hint_orbit_t':'hint_orbit';
 function setView(v,opts={}){
  S.view=v;app.classList.toggle('walk',v==='walk');
  ['over','room','walk'].forEach(k=>$('v-'+k).setAttribute('aria-pressed',S.view===k&&S.tour<0));
  $('v-tour').setAttribute('aria-pressed',S.tour>=0);
- $('hint').textContent=t(v==='walk'?'hint_walk':'hint_orbit');
+ $('hint').textContent=t(hintKey(v));
  for(const rid in RG){RG[rid].ring.visible=v==='over'&&rid===S.room;RG[rid].g.visible=v==='over'||rid===S.room}
  if(STAIRS)STAIRS.visible=v==='over';
  MAT.wall.opacity=v==='walk'?0.85:v==='room'?0.22:0.32;
@@ -658,7 +658,7 @@ const TOUR=[
  {r:'jaca',f:'theat',v:'walk',w:{x:3.5,z:27.3,yaw:0,pitch:-0.06},tx:{fr:"Un étage plus bas : on entre dans l'allée de Jacaranda par son extrémité. Le couloir mène tout droit à la porte de la salle, au fond.",en:'One floor down: you enter Jacaranda’s hall at its end. The corridor leads straight to the room’s door, at the far end.'}},
  {r:'jaca',f:'theat',v:'walk',w:{x:3.4,z:13.6,yaw:0.26,pitch:-0.08},tx:{fr:"Passé la porte, on a la salle devant soi, écran au fond : 146 places en théâtre pour les sessions parallèles.",en:'Through the door, the room opens ahead with the screen at the far end: 146 theatre seats for the parallel sessions.'}},
  {r:'jaca',f:'ronds',v:'room',tx:{fr:"Jacaranda vue depuis le fond, côté porte : 60 places sur 6 tables rondes de Ø1,80 pour le travail en groupe.",en:'Jacaranda seen from the back, door side: 60 seats on 6 round tables Ø1.80 for group work.'}},
- {r:'jaca',f:'net',v:'room',tx:{fr:"Jacaranda en networking : 30 stands sur tables banc d'école, dans la salle (y compris devant l'écran), l'allée et la salle avant. Les cabines restent en place. Cochez « Montrer les participants » pour voir les 150 personnes.",en:'Jacaranda set for networking: 30 stands on classroom tables, in the room (in front of the screen too), the hall and the front room. The booths stay in place. Tick “Show participants” to see the 150 people.'}},
+ {r:'jaca',f:'net',v:'room',tx:{fr:"Jacaranda en networking : 25 stands sur tables banc d'école, dans la salle (y compris devant l'écran) et dans l'allée. La salle avant reste libre pour circuler, les cabines restent en place. Cochez « Montrer les participants » pour voir les 150 personnes.",en:'Jacaranda set for networking: 25 stands on classroom tables, in the room (in front of the screen too) and in the hall. The front room stays free to move around; the booths stay in place. Tick “Show participants” to see the 150 people.'}},
  {r:'orch',f:'logi',v:'room',tx:{fr:"Orchidée (11,40 × 9,20 m), dans l'autre bâtiment : la salle logistique de l'atelier, gardée en réserve. Si une activité à part s'ajoute, elle peut recevoir 120 personnes en théâtre ou 80 en tables rondes.",en:'Orchidée (11.40 × 9.20 m), in the other building: the workshop’s logistics room, kept spare. If a separate activity comes up, it can take 120 people theatre-style or 80 at round tables.'}},
  {v:'over',tx:{fr:"À confirmer avec l'IBIS : 10 ou 12 places par table de 1,80 m, le stock de tables rondes, le côté des écrans, la position des portes et de l'escalier, l'accès sans ascenseur et la fin des travaux.",en:'To confirm with IBIS: 10 or 12 seats per 1.80 m table, the stock of round tables, screen sides, the position of doors and stairs, access without a lift and the end of the works.'}},
 ];
@@ -677,9 +677,15 @@ function tick(dt){
  for(const rid in RG){const X=RG[rid];if(X.anim&&!X.anim.done)stepRoom(X,dt)}
  if(S.view==='walk')stepWalk(dt);
  else if(fly){fly.k=Math.min(1,fly.k+dt/fly.dur);const k=ease(fly.k);camera.position.lerpVectors(fly.p0,fly.p1,k);controls.target.lerpVectors(fly.t0,fly.t1,k);if(fly.k>=1)fly=null;controls.update()}
- else controls.update();
+ else{stepPan(dt);controls.update()}
  renderer.render(scene,camera);updLabels(false);
 }
+function stepPan(dt){const K=walk.keys,f=(K.f?1:0)-(K.b?1:0),s=(K.r?1:0)-(K.l?1:0);if(!f&&!s)return;
+ const fw=new TH.Vector3().subVectors(controls.target,camera.position);fw.y=0;if(fw.lengthSq()<1e-6)return;fw.normalize();
+ const rt=new TH.Vector3(-fw.z,0,fw.x),sp=Math.max(2,camera.position.distanceTo(controls.target)*0.25)*dt,
+  t=controls.target.clone().addScaledVector(fw,f*sp).addScaledVector(rt,s*sp);
+ t.x=Math.max(-20,Math.min(35,t.x));t.z=Math.max(-12,Math.min(45,t.z));
+ const d=t.sub(controls.target);controls.target.add(d);camera.position.add(d)}
 function loop(ts){const dt=Math.min(0.05,(ts-(clockPrev||ts))/1000);clockPrev=ts;tick(dt);requestAnimationFrame(loop)}
 function viewShift(){const el=$('stage'),w=el.clientWidth,h=el.clientHeight;if(S.tour>=0&&h>=600)camera.setViewOffset(w,h,0,Math.round(h*0.13),w,h);else camera.clearViewOffset()}
 function resize(){const el=$('stage'),w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();viewShift()}
@@ -689,13 +695,14 @@ function init3D(){
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=TH.PCFSoftShadowMap;
  $('stage').insertBefore(renderer.domElement,$('labels'));
  scene=new TH.Scene();camera=new TH.PerspectiveCamera(50,1,0.1,400);camera.position.set(...OVER0.p);
- controls=new TH.OrbitControls(camera,renderer.domElement);controls.target.set(...OVER0.t);controls.enableDamping=true;controls.dampingFactor=0.08;controls.maxPolarAngle=PI*0.47;controls.minDistance=4;controls.maxDistance=120;
+ controls=new TH.OrbitControls(camera,renderer.domElement);controls.target.set(...OVER0.t);controls.enableDamping=true;controls.dampingFactor=0.08;controls.maxPolarAngle=PI*0.47;controls.minDistance=4;controls.maxDistance=120;controls.enablePan=true;controls.screenSpacePanning=false;
  scene.add(new TH.HemisphereLight(0xffffff,0x9aa0a6,0.7));
  const sun=new TH.DirectionalLight(0xffffff,0.85);sun.position.set(-22,40,-14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
  Object.assign(sun.shadow.camera,{left:-32,right:32,top:32,bottom:-32,near:1,far:120});sun.shadow.bias=-0.0006;sun.target.position.set(6,0,10);scene.add(sun,sun.target);
  buildScene();applyTheme();buildLabels();
  for(const rid in RG)setLayout(rid,true);
- resize();new ResizeObserver(resize).observe($('stage'));
+ resize();new ResizeObserver(resize).observe($('stage'));app.classList.add('r3d');
+ {const pad=$('pad'),vb=$('views'),fit=()=>{pad.style.bottom=Math.max(64,vb.offsetHeight+20)+'px'};fit();new ResizeObserver(fit).observe(vb)}
  // picking
  const ray=new TH.Raycaster(),mv=new TH.Vector2();let down=null;
  const cv=renderer.domElement;
@@ -718,7 +725,7 @@ guide:[
  {t:'Bienvenue dans la visite des salles',p:["Cette maquette 3D montre les salles de l'hôtel ibis d'Ankorondrano pour l'atelier du CEPF, du 19 au 21 janvier 2027. Salles et mobilier sont à l'échelle.","Ce guide présente le site en huit étapes. Le bouton « Guide », en haut à droite, le relance à tout moment."]},
  {t:'Choisir une salle',p:["L'atelier se tient dans Ylang-Ylang (2e étage) et Jacaranda (1er étage, juste en dessous). Orchidée, dans un autre bâtiment, sert de salle logistique et de réserve. Cliquez une salle pour la voir de près.","Dans la vue d'ensemble, vous pouvez aussi cliquer son nom directement sur la maquette."]},
  {t:'Changer de disposition',p:["Chaque salle a plusieurs dispositions : plénière, théâtre, tables rondes, networking avec stands. Le chiffre à droite donne le nombre de places. « Retenu » marque une disposition prévue, « Alternative » une option, « Réserve » une disposition possible si une activité à part s'ajoute.","Choisissez-en une autre : tables et chaises se déplacent sous vos yeux."]},
- {t:'Trois façons de regarder',p:["Ensemble : les trois salles, les deux étages écartés pour voir à l'intérieur. Salle : la salle choisie, vue d'en haut. À pied : vous êtes dans la salle, à hauteur d'yeux.","Pour tourner autour, glissez avec la souris ou un doigt. Pour zoomer, utilisez la molette ou pincez avec deux doigts."]},
+ {t:'Trois façons de regarder',p:["Ensemble : les trois salles, les deux étages écartés pour voir à l'intérieur. Salle : la salle choisie, vue d'en haut. À pied : vous êtes dans la salle, à hauteur d'yeux.","Pour tourner autour, glissez avec la souris ou un doigt. Pour vous déplacer sur le côté, glissez avec le clic droit ou deux doigts, ou utilisez les flèches en bas à droite. Pour zoomer, utilisez la molette ou pincez avec deux doigts."]},
  {t:'Marcher dans la salle',p:["En mode À pied, les flèches en bas à droite vous font marcher : ▲ avancer, ▼ reculer, ◀ et ▶ pas de côté. Au clavier : les flèches ou ZQSD.","Pour tourner la tête, glissez sur l'image."]},
  {t:'Les infos pratiques',p:["Participants : l'accès à la salle, l'interprétation, l'hôtel et le programme de chaque jour, avec un bouton pour voir la salle de chaque session.","Logistique : le comptage des tables et des chaises, ce qui bouge d'une disposition à l'autre, le stock et les points à confirmer avec l'hôtel."]},
  {t:"L'affichage",p:["Cochez « Montrer les participants » pour voir la salle remplie. Décochez « Murs » pour mieux voir l'intérieur.","En haut à droite, FR / EN change la langue du site."]},
@@ -729,7 +736,7 @@ guide:[
  {t:'Welcome to the room tour',p:["This 3D model shows the rooms at the ibis Ankorondrano hotel for the CEPF workshop, 19–21 January 2027. Rooms and furniture are to scale.","This guide walks you through the site in eight steps. The “Guide” button, top right, brings it back at any time."]},
  {t:'Pick a room',p:["The workshop runs in Ylang-Ylang (2nd floor) and Jacaranda (1st floor, right below). Orchidée, in another building, is the logistics and spare room. Click a room to see it up close.","In the overview, you can also click its name right on the model."]},
  {t:'Change the layout',p:["Each room has several layouts: plenary, theatre, round tables, networking with stands. The number on the right is the seat count. “Selected” marks a planned layout, “Alternative” an option, “Spare” a possible layout if a separate activity comes up.","Pick another one and watch the tables and chairs move."]},
- {t:'Three ways to look',p:["Overview: all three rooms, with the two floors pulled apart so you can see inside. Room: the chosen room from above. Walk: you stand in the room at eye level.","To orbit, drag with the mouse or one finger. To zoom, use the scroll wheel or pinch with two fingers."]},
+ {t:'Three ways to look',p:["Overview: all three rooms, with the two floors pulled apart so you can see inside. Room: the chosen room from above. Walk: you stand in the room at eye level.","To orbit, drag with the mouse or one finger. To move sideways, right-drag or use two fingers, or the arrows at the bottom right. To zoom, use the scroll wheel or pinch with two fingers."]},
  {t:'Walk around the room',p:["In Walk mode, the arrows at the bottom right move you: ▲ forward, ▼ back, ◀ and ▶ sideways. On a keyboard: arrow keys or WASD.","To look around, drag on the picture."]},
  {t:'Practical information',p:["Participants: getting to the room, interpretation, the hotel and each day's programme, with a button to see the room for each session.","Logistics: table and chair counts, what moves from one layout to another, stock and points to confirm with the hotel."]},
  {t:'Display',p:["Tick “Show participants” to see the room full. Untick “Walls” to see inside more easily.","Top right, FR / EN switches the site language."]},
@@ -794,7 +801,7 @@ $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('t-people').onchange=e=>{S.people=e.target.checked;for(const rid in RG){const X=RG[rid];X.peopleT=(S.people||fmtOf(rid).ppl)?1:0;if(X.anim)X.anim.done=false}};
 $('t-walls').onchange=e=>{S.walls=e.target.checked;for(const rid in RG)RG[rid].walls.visible=S.walls};
 const KM={ArrowUp:'f',KeyW:'f',KeyZ:'f',ArrowDown:'b',KeyS:'b',ArrowLeft:'l',KeyA:'l',KeyQ:'l',ArrowRight:'r',KeyD:'r'};
-addEventListener('keydown',e=>{if(gd.i>=0||S.view!=='walk'||!KM[e.code]||e.target.closest('#panel'))return;walk.keys[KM[e.code]]=1;e.preventDefault()});
+addEventListener('keydown',e=>{if(gd.i>=0||!KM[e.code]||e.target.closest('#panel')||(e.target.tagName==='INPUT'))return;walk.keys[KM[e.code]]=1;e.preventDefault()});
 addEventListener('keyup',e=>{if(KM[e.code])walk.keys[KM[e.code]]=0});
 document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.mv;b.addEventListener('pointerdown',e=>{walk.keys[k]=1;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>walk.keys[k]=0))});
 
